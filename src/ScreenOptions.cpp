@@ -507,7 +507,12 @@ CString ScreenOptions::GetExplanationText( int iRow ) const
 	sLineName.Replace("\n-","");
 	sLineName.Replace("\n","");
 	sLineName.Replace(" ","");
-	return THEME->GetMetric( "OptionExplanations", sLineName+"Help" );
+	const CString sMetric = sLineName+"Help";
+	/* New engine preferences must not make an older theme unusable.  Themes may
+	 * opt in to an explanation; an absent optional translation is simply blank. */
+	if( !THEME->HasMetric("OptionExplanations", sMetric) )
+		return "";
+	return THEME->GetMetric( "OptionExplanations", sMetric );
 }
 
 CString ScreenOptions::GetExplanationTitle( int iRow ) const
@@ -519,7 +524,18 @@ CString ScreenOptions::GetExplanationTitle( int iRow ) const
 	sLineName.Replace("\n-","");
 	sLineName.Replace("\n","");
 	sLineName.Replace(" ","");
-	CString sTitle = THEME->GetMetric( "OptionTitles", sLineName+"Title" );
+	const CString sTitleMetric = sLineName+"Title";
+	CString sTitle;
+	if( THEME->HasMetric("OptionTitles", sTitleMetric) )
+		sTitle = THEME->GetMetric( "OptionTitles", sTitleMetric );
+	else
+	{
+		/* Keep configuration screens functional when a legacy theme has no
+		 * translation for a preference added by a newer executable. */
+		sTitle = m_Rows[iRow]->m_RowDef.name;
+		sTitle.Replace( "\n-", " " );
+		sTitle.Replace( "\n", " " );
+	}
 
 	// HACK: tack the BPM onto the name of the speed line
 	if( sLineName.CompareNoCase("speed")==0 )

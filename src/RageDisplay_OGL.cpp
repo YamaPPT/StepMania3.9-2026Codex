@@ -22,6 +22,7 @@
 #include "RageSurface.h"
 #include "RageSurfaceUtils.h"
 #include "PrefsManager.h" // XXX
+#include "RageTimer.h"
 
 /* Windows's broken gl.h defines GL_EXT_paletted_texture incompletely: */
 #ifndef GL_TEXTURE_INDEX_SIZE_EXT
@@ -778,8 +779,26 @@ CString RageDisplay_OGL::TryVideoMode( VideoModeParams p, bool &bNewDeviceOut )
 
 	/* Set vsync the Windows way, if we can.  (What other extensions are there
 	 * to do this, for other archs?) */
+	bool bSwapIntervalApplied = false;
 	if( GLExt.wglSwapIntervalEXT )
-	    GLExt.wglSwapIntervalEXT(p.vsync);
+		bSwapIntervalApplied = GLExt.wglSwapIntervalEXT(p.vsync ? 1 : 0);
+
+#if defined(WIN32)
+	DEVMODE dm;
+	memset( &dm, 0, sizeof(dm) );
+	dm.dmSize = sizeof(dm);
+	const bool bHaveDesktopMode = EnumDisplaySettings( NULL, ENUM_CURRENT_SETTINGS, &dm ) != 0;
+	LOG->Info( "FramePacingConfig: renderer=OpenGL mode=%s requested=%dx%d@%dHz actualDesktop=%dx%d@%dHz vsyncRequested=%d swapControl=%d swapIntervalApplied=%d",
+		p.windowed ? "windowed" : "fullscreen", p.width, p.height, p.rate,
+		bHaveDesktopMode ? (int)dm.dmPelsWidth : 0,
+		bHaveDesktopMode ? (int)dm.dmPelsHeight : 0,
+		bHaveDesktopMode ? (int)dm.dmDisplayFrequency : 0,
+		p.vsync ? 1 : 0, GLExt.wglSwapIntervalEXT ? 1 : 0, bSwapIntervalApplied ? 1 : 0 );
+#else
+	LOG->Info( "FramePacingConfig: renderer=OpenGL mode=%s requested=%dx%d@%dHz vsyncRequested=%d swapControl=%d swapIntervalApplied=%d",
+		p.windowed ? "windowed" : "fullscreen", p.width, p.height, p.rate,
+		p.vsync ? 1 : 0, GLExt.wglSwapIntervalEXT ? 1 : 0, bSwapIntervalApplied ? 1 : 0 );
+#endif
 	
 	ResolutionChanged();
 
@@ -813,7 +832,37 @@ bool RageDisplay_OGL::BeginFrame()
 
 void RageDisplay_OGL::EndFrame()
 {
+	RageTimer swapTimer;
 	wind->SwapBuffers();
+	const float fSwapSeconds = swapTimer.GetDeltaTime();
+
+	if( PREFSMAN && PREFSMAN->m_bLogSkips )
+	{
+		static RageTimer reportTimer;
+		static float fTotalSwapSeconds = 0;
+		static float fMaxSwapSeconds = 0;
+		static int iSwapCount = 0;
+		static int iBlockingSwaps = 0;
+		fTotalSwapSeconds += fSwapSeconds;
+		fMaxSwapSeconds = max( fMaxSwapSeconds, fSwapSeconds );
+		++iSwapCount;
+		if( fSwapSeconds >= 0.001f )
+			++iBlockingSwaps;
+
+		if( reportTimer.PeekDeltaTime() >= 1.0f )
+		{
+			const VideoModeParams mode = GetVideoModeParams();
+			LOG->Trace( "FramePresent: vsync=%d refresh=%d swaps=%d avg=%.3fms max=%.3fms blocked1ms=%d",
+				mode.vsync ? 1 : 0, GetActualRefreshRate(), iSwapCount,
+				iSwapCount ? fTotalSwapSeconds * 1000.0f / iSwapCount : 0,
+				fMaxSwapSeconds * 1000.0f, iBlockingSwaps );
+			reportTimer.GetDeltaTime();
+			fTotalSwapSeconds = 0;
+			fMaxSwapSeconds = 0;
+			iSwapCount = 0;
+			iBlockingSwaps = 0;
+		}
+	}
 	ProcessStatsOnFlip();
 }
 
@@ -1946,4 +1995,3 @@ void RageDisplay_OGL::SetSphereEnironmentMapping( bool b )
  * OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
  * PERFORMANCE OF THIS SOFTWARE.
  */
-

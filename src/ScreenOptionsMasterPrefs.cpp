@@ -419,6 +419,12 @@ static void RefreshRate( int &sel, bool ToSel, const CStringArray &choices )
 	MoveMap( sel, PREFSMAN->m_iRefreshRate, ToSel, mapping, RageARRAYSIZE(mapping) );
 }
 
+static void FrameLimit( int &sel, bool ToSel, const CStringArray &choices )
+{
+	const int mapping[] = { 0,240,480 };
+	MoveMap( sel, PREFSMAN->m_iFrameLimit, ToSel, mapping, RageARRAYSIZE(mapping) );
+}
+
 /* Sound options */
 MOVE( ResamplingQuality,	PREFSMAN->m_iSoundResampleQuality );
 MOVE( AttractSoundFrequency,PREFSMAN->m_iAttractSoundFrequency );
@@ -531,6 +537,7 @@ static const ConfOption g_ConfOptions[] =
 	ConfOption( "SmoothLines",			SmoothLines,		"OFF","ON" ),
 	ConfOption( "Refresh\nRate",		RefreshRate,		"DEFAULT","60","70","72","75","80","85","90","100","120","150" ),
 	ConfOption( "Wait For\nVsync",		WaitForVsync,		"NO", "YES" ),
+	ConfOption( "Frame\nLimit",		FrameLimit,			"UNLIMITED", "240 FPS", "480 FPS" ),
 	ConfOption( "Show\nStats",			ShowStats,			"OFF","ON" ),
 	ConfOption( "Show\nBanners",		ShowBanners,		"OFF","ON" ),
 

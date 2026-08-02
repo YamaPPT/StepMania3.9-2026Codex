@@ -226,6 +226,9 @@ void LowLevelWindow_SDL::Update(float fDeltaTime)
 			/* We don't care about mouse focus. */
 			if(event.active.state == SDL_APPMOUSEFOCUS)
 				break;
+			LOG->Trace( "SDLFocusEvent: gain=%d state=%d appState=%d windowed=%d",
+				event.active.gain ? 1 : 0, event.active.state, SDL_GetAppState(),
+				DISPLAY->GetVideoModeParams().windowed ? 1 : 0 );
 
 			if( event.active.gain  &&		// app regaining focus
 				!DISPLAY->GetVideoModeParams().windowed )	// full screen

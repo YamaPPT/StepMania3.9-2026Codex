@@ -27,6 +27,7 @@ public:
 	int				m_iMovieColorDepth;
 	int				m_iMaxTextureResolution;
 	int				m_iRefreshRate;
+	int				m_iFrameLimit;	// 0 disables the non-vsync frame limiter
 	bool			m_bShowStats;
 	bool			m_bShowBanners;
 	enum BackgroundModes { BGMODE_OFF, BGMODE_ANIMATIONS, BGMODE_MOVIEVIS, BGMODE_RANDOMMOVIES } m_BackgroundMode;

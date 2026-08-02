@@ -65,6 +65,10 @@ void PrefsManager::Init()
 	m_iMovieColorDepth = 16;
 	m_iMaxTextureResolution = 2048;
 	m_iRefreshRate = REFRESH_DEFAULT;
+	/* 240 FPS is an even multiple of common 60/120 Hz displays and produced
+	 * stable low-latency pacing in the modernized OpenGL path.  Existing INI
+	 * files still override this; 0 remains available as Unlimited. */
+	m_iFrameLimit = 240;
 	m_bOnlyDedicatedMenuButtons = false;
 	m_bCelShadeModels = false;		// Work-In-Progress.. disable by default.
 	m_fConstantUpdateDeltaSeconds = 0;
@@ -374,6 +378,7 @@ void PrefsManager::ReadPrefsFromFile( CString sIni )
 	ini.GetValue( "Options", "MovieColorDepth",					m_iMovieColorDepth );
 	ini.GetValue( "Options", "MaxTextureResolution",			m_iMaxTextureResolution );
 	ini.GetValue( "Options", "RefreshRate",						m_iRefreshRate );
+	ini.GetValue( "Options", "FrameLimit",						m_iFrameLimit );
 	ini.GetValue( "Options", "UseDedicatedMenuButtons",			m_bOnlyDedicatedMenuButtons );
 	ini.GetValue( "Options", "ShowStats",						m_bShowStats );
 	ini.GetValue( "Options", "ShowBanners",						m_bShowBanners );
@@ -629,6 +634,7 @@ void PrefsManager::SaveGlobalPrefsToDisk() const
 	ini.SetValue( "Options", "MovieColorDepth",					m_iMovieColorDepth );
 	ini.SetValue( "Options", "MaxTextureResolution",			m_iMaxTextureResolution );
 	ini.SetValue( "Options", "RefreshRate",						m_iRefreshRate );
+	ini.SetValue( "Options", "FrameLimit",						m_iFrameLimit );
 	ini.SetValue( "Options", "UseDedicatedMenuButtons",			m_bOnlyDedicatedMenuButtons );
 	ini.SetValue( "Options", "ShowStats",						m_bShowStats );
 	ini.SetValue( "Options", "ShowBanners",						m_bShowBanners );

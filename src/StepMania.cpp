@@ -87,6 +87,15 @@ char **g_argv = NULL;
 
 static bool g_bHasFocus = true;
 static bool g_bQuitting = false;
+static bool g_bResetFrameTimerAfterFocusChange = false;
+static bool g_bVerifyFirstPresentAfterFocusGain = false;
+static RageTimer g_FocusLostTimer;
+static float g_fResumeSkipDiagnosticsAt = 0;
+
+bool ShouldLogFrameSkips()
+{
+	return g_bHasFocus && RageTimer::GetTimeSinceStart() >= g_fResumeSkipDiagnosticsAt;
+}
 
 static RageDisplay::VideoModeParams GetCurVideoModeParams()
 {
@@ -1483,9 +1492,28 @@ static void HandleInputEvents(float fDeltaTime)
 
 void FocusChanged( bool bHasFocus )
 {
-	g_bHasFocus = bHasFocus;
+	if( g_bHasFocus == bHasFocus )
+		return;
 
-	LOG->Trace( "App %s focus", g_bHasFocus? "has":"doesn't have" );
+	g_bHasFocus = bHasFocus;
+	g_bResetFrameTimerAfterFocusChange = true;
+	const Screen *pTopScreen = SCREENMAN ? SCREENMAN->GetTopScreen() : NULL;
+	const CString sScreen = pTopScreen ? pTopScreen->GetName() : "(none)";
+	if( g_bHasFocus )
+	{
+		g_bVerifyFirstPresentAfterFocusGain = true;
+		g_fResumeSkipDiagnosticsAt = RageTimer::GetTimeSinceStart() + 0.25f;
+		LOG->Info( "FocusState: gained screen=%s away=%.3fs windowed=%d frameLimit=%d vsync=%d",
+			sScreen.c_str(), g_FocusLostTimer.Ago(), DISPLAY->GetVideoModeParams().windowed ? 1 : 0,
+			PREFSMAN->m_iFrameLimit, DISPLAY->GetVideoModeParams().vsync ? 1 : 0 );
+	}
+	else
+	{
+		g_FocusLostTimer.Touch();
+		LOG->Info( "FocusState: lost screen=%s windowed=%d frameLimit=%d vsync=%d",
+			sScreen.c_str(), DISPLAY->GetVideoModeParams().windowed ? 1 : 0,
+			PREFSMAN->m_iFrameLimit, DISPLAY->GetVideoModeParams().vsync ? 1 : 0 );
+	}
 
 	/* If we lose focus, we may lose input events, especially key releases. */
 	INPUTFILTER->Reset();
@@ -1506,12 +1534,13 @@ static void UpdateFrameTimeDiagnostics( float fFrameSeconds, float fUpdateSecond
 	static float fMaxFrameSeconds = 0;
 	static float fMaxUpdateSeconds = 0;
 	static float fMaxDrawSeconds = 0;
+	static float fMinFrameSeconds = 999;
+	static float fFrameSecondsSquared = 0;
 	static int iFrames = 0;
 	static int iOverBudgetFrames = 0;
 	static int iSevereFrames = 0;
 
-	const int iConfiguredRefreshRate = DISPLAY->GetVideoModeParams().rate;
-	const int iRefreshRate = iConfiguredRefreshRate > 1 ? iConfiguredRefreshRate : max( DISPLAY->GetFPS(), 1 );
+	const int iRefreshRate = DISPLAY->GetActualRefreshRate();
 	const float fFrameBudget = 1.0f / iRefreshRate;
 
 	fIntervalSeconds += fFrameSeconds;
@@ -1519,6 +1548,8 @@ static void UpdateFrameTimeDiagnostics( float fFrameSeconds, float fUpdateSecond
 	fMaxFrameSeconds = max( fMaxFrameSeconds, fFrameSeconds );
 	fMaxUpdateSeconds = max( fMaxUpdateSeconds, fUpdateSeconds );
 	fMaxDrawSeconds = max( fMaxDrawSeconds, fDrawSeconds );
+	fMinFrameSeconds = min( fMinFrameSeconds, fFrameSeconds );
+	fFrameSecondsSquared += fFrameSeconds * fFrameSeconds;
 	++iFrames;
 	if( fFrameSeconds > fFrameBudget )
 		++iOverBudgetFrames;
@@ -1529,10 +1560,13 @@ static void UpdateFrameTimeDiagnostics( float fFrameSeconds, float fUpdateSecond
 		return;
 
 	const float fAverageFrameMs = iFrames ? fTotalFrameSeconds * 1000.0f / iFrames : 0;
+	const float fMeanFrameSeconds = iFrames ? fTotalFrameSeconds / iFrames : 0;
+	const float fVariance = iFrames ? max( 0.0f, fFrameSecondsSquared / iFrames - fMeanFrameSeconds * fMeanFrameSeconds ) : 0;
+	const float fStdDevMs = sqrtf( fVariance ) * 1000.0f;
 	const Screen *pTopScreen = SCREENMAN->GetTopScreen();
 	const CString sScreen = pTopScreen ? pTopScreen->GetName() : "(none)";
-	LOG->Trace( "FrameTime: screen=%s focused=%d refresh=%d frames=%d avg=%.3fms max=%.3fms updateMax=%.3fms drawMax=%.3fms overBudget=%d severe=%d",
-		sScreen.c_str(), g_bHasFocus ? 1 : 0, iRefreshRate, iFrames, fAverageFrameMs, fMaxFrameSeconds * 1000.0f,
+	LOG->Trace( "FrameTime: screen=%s focused=%d vsync=%d refresh=%d limit=%d frames=%d avg=%.3fms min=%.3fms max=%.3fms jitter=%.3fms updateMax=%.3fms drawMax=%.3fms overBudget=%d severe=%d",
+		sScreen.c_str(), g_bHasFocus ? 1 : 0, DISPLAY->GetVideoModeParams().vsync ? 1 : 0, iRefreshRate, PREFSMAN->m_iFrameLimit, iFrames, fAverageFrameMs, fMinFrameSeconds * 1000.0f, fMaxFrameSeconds * 1000.0f, fStdDevMs,
 		fMaxUpdateSeconds * 1000.0f, fMaxDrawSeconds * 1000.0f, iOverBudgetFrames, iSevereFrames );
 
 	fIntervalSeconds = 0;
@@ -1540,9 +1574,30 @@ static void UpdateFrameTimeDiagnostics( float fFrameSeconds, float fUpdateSecond
 	fMaxFrameSeconds = 0;
 	fMaxUpdateSeconds = 0;
 	fMaxDrawSeconds = 0;
+	fMinFrameSeconds = 999;
+	fFrameSecondsSquared = 0;
 	iFrames = 0;
 	iOverBudgetFrames = 0;
 	iSevereFrames = 0;
+}
+
+static void ApplyFrameRateLimit( RageTimer &frameTimer )
+{
+	const int iFrameLimit = PREFSMAN->m_iFrameLimit;
+	if( iFrameLimit <= 0 || DISPLAY->GetVideoModeParams().vsync || !g_bHasFocus )
+		return;
+
+	const float fTargetSeconds = 1.0f / iFrameLimit;
+	float fRemaining = fTargetSeconds - frameTimer.PeekDeltaTime();
+	/* Sleep through the inexpensive part, then use the high-resolution timer for
+	 * the final fraction of a millisecond.  This avoids both a full busy-wait and
+	 * the 1 ms overshoot of a sleep-only limiter on Windows. */
+	if( fRemaining > 0.0012f )
+		usleep( int((fRemaining - 0.0007f) * 1000000) );
+	while( frameTimer.PeekDeltaTime() < fTargetSeconds )
+	{
+		/* Intentional short spin for stable presentation cadence. */
+	}
 }
 
 static void GameLoop()
@@ -1572,6 +1627,16 @@ static void GameLoop()
 
 		RageTimer updateTimer;
 		DISPLAY->Update( fDeltaTime );
+		if( g_bResetFrameTimerAfterFocusChange )
+		{
+			/* The SDL focus event is received after this frame's delta was sampled.
+			 * Discard that stale interval so returning from Alt+Tab cannot advance
+			 * animation or the note field in one large visual step. */
+			timer.GetDeltaTime();
+			fDeltaTime = 0;
+			g_bResetFrameTimerAfterFocusChange = false;
+			LOG->Trace( "FocusTimingReset: focused=%d", g_bHasFocus ? 1 : 0 );
+		}
 
 		/* Update SOUNDMAN early (before any RageSound::GetPosition calls), to flush position data. */
 		SOUNDMAN->Update( fDeltaTime );
@@ -1600,11 +1665,18 @@ static void GameLoop()
 		RageTimer drawTimer;
 		SCREENMAN->Draw();
 		const float fDrawSeconds = drawTimer.GetDeltaTime();
+		if( g_bVerifyFirstPresentAfterFocusGain )
+		{
+			g_bVerifyFirstPresentAfterFocusGain = false;
+			LOG->Info( "FocusPresentRecovered: draw=%.3fms refresh=%d frameLimit=%d",
+				fDrawSeconds * 1000.0f, DISPLAY->GetActualRefreshRate(), PREFSMAN->m_iFrameLimit );
+		}
 		UpdateFrameTimeDiagnostics( fDeltaTime, fUpdateSeconds, fDrawSeconds );
+		ApplyFrameRateLimit( timer );
 
 		/* If we don't have focus, give up lots of CPU. */
 		if( !g_bHasFocus )
-			usleep( 10000 );// give some time to other processes and threads
+			usleep( 20000 );// background: roughly 50 FPS while audio remains independent
 #if defined(_WINDOWS)
 		/* A fixed Sleep(1) adds scheduler jitter to every frame.  This is especially
 		 * visible in an uncapped Gameplay loop, where the audio clock remains smooth

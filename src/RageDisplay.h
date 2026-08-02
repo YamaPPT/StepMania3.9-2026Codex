@@ -275,6 +275,7 @@ public:
 	int GetFPS() const;
 	int GetVPF() const;
 	int GetCumFPS() const; /* average FPS since last reset */
+	int GetActualRefreshRate() const;
 	void ResetStats();
 	void ProcessStatsOnFlip();
 	void StatsAddVerts( int iNumVertsRendered );

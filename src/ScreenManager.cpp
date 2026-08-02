@@ -23,6 +23,7 @@
 #include "IniFile.h"
 #include "GameConstantsAndTypes.h"
 #include "PrefsManager.h"
+#include "StepMania.h"
 #include "RageLog.h"
 #include "ActorUtil.h"
 #include "GameState.h"
@@ -292,10 +293,12 @@ void ScreenSystemLayer::UpdateTimestampAndSkips()
 	/* FPS is 0 for a little while after we load a screen; don't report
 	 * during this time. Do clear the timer, though, so we don't report
 	 * a big "skip" after this period passes. */
-	if(DISPLAY->GetFPS())
+	if(DISPLAY->GetFPS() && ShouldLogFrameSkips())
 	{
-		/* We want to display skips.  We expect to get updates of about 1.0/FPS ms. */
-		const float ExpectedUpdate = 1.0f / DISPLAY->GetFPS();
+		/* Uncapped rendering can run far above the monitor refresh rate.  Using
+		 * that instantaneous FPS made sub-millisecond frames look like skips and
+		 * flooded the log.  Diagnose missed visible refresh intervals instead. */
+		const float ExpectedUpdate = 1.0f / DISPLAY->GetActualRefreshRate();
 		
 		/* These are thresholds for severity of skips.  The smallest
 		 * is slightly above expected, to tolerate normal jitter. */

@@ -12,6 +12,10 @@
 #include "RageSurface.h"
 #include "Preference.h"
 
+#if defined(WIN32)
+#include <windows.h>
+#endif
+
 //
 // Statistics stuff
 //
@@ -22,6 +26,19 @@ int					g_iFPS, g_iVPF, g_iCFPS;
 int RageDisplay::GetFPS() const { return g_iFPS; }
 int RageDisplay::GetVPF() const { return g_iVPF; }
 int RageDisplay::GetCumFPS() const { return g_iCFPS; }
+
+int RageDisplay::GetActualRefreshRate() const
+{
+#if defined(WIN32)
+	DEVMODE dm;
+	memset( &dm, 0, sizeof(dm) );
+	dm.dmSize = sizeof(dm);
+	if( EnumDisplaySettings( NULL, ENUM_CURRENT_SETTINGS, &dm ) && dm.dmDisplayFrequency > 1 )
+		return dm.dmDisplayFrequency;
+#endif
+	const int iConfiguredRate = GetVideoModeParams().rate;
+	return iConfiguredRate > 1 ? iConfiguredRate : 60;
+}
 
 static int			g_iFramesRenderedSinceLastCheck,
 					g_iFramesRenderedSinceLastReset,
@@ -799,4 +816,3 @@ void RageDisplay::DrawCircle( const RageSpriteVertex &v, float radius )
  * OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
  * PERFORMANCE OF THIS SOFTWARE.
  */
-
