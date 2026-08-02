@@ -14,8 +14,7 @@
 #include <cerrno>
 
 #if defined(_WINDOWS) || defined(_XBOX)
-	#include "zlib/zlib.h"
-	#pragma comment(lib, "zlib/zdll.lib")
+	#include "../ThirdParty/zlib/zlib.h"
 #elif defined(DARWIN)
     /* Since crypto++ was added to the repository, <zlib.h> includes the zlib.h
      * in there rather than the correct system one. I don't know why it would do
@@ -696,4 +695,3 @@ int RageFileObjZipStored::Seek( int offset )
  *        "UnZipSFX," "WiZ," "Pocket UnZip," "Pocket Zip," and "MacZip" for its
  *        own source and binary releases.
  */
-

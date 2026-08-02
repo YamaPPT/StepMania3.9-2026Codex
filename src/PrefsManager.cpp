@@ -11,6 +11,7 @@
 #include "GameConstantsAndTypes.h"
 #include "Foreach.h"
 #include "Preference.h"
+#include "RageLog.h"
 
 #define DEFAULTS_INI_PATH	"Data/Defaults.ini"		// these can be overridden
 #define STEPMANIA_INI_PATH	"Data/StepMania.ini"	// overlay on Defaults.ini, contains the user's choices
@@ -208,6 +209,9 @@ void PrefsManager::Init()
 	m_bFirstRun = true;
 	m_bAutoMapOnJoyChange = true;
 	m_fGlobalOffsetSeconds = 0;
+	m_mapSoundDeviceOffsets.clear();
+	m_sCurrentSoundDeviceID = "";
+	m_sCurrentSoundDeviceName = "";
 	m_bShowBeginnerHelper = false;
 	m_bEndlessBreakEnabled = true;
 	m_iEndlessNumStagesUntilBreak = 5;
@@ -540,6 +544,17 @@ void PrefsManager::ReadPrefsFromFile( CString sIni )
 	ini.GetValue( "Options", "GetRankingName",					(int&)m_iGetRankingName);
 	ini.GetValue( "Options", "SmoothLines",						m_bSmoothLines );
 	ini.GetValue( "Options", "GlobalOffsetSeconds",				m_fGlobalOffsetSeconds );
+	const IniFile::key *options = ini.GetKey( "Options" );
+	if( options != NULL )
+	{
+		for( IniFile::key::const_iterator it = options->begin(); it != options->end(); ++it )
+		{
+			if( it->first.find("SoundDeviceOffset_") != 0 ) continue;
+			unsigned hash = 0;
+			if( sscanf(it->first.c_str()+18, "%x", &hash) == 1 )
+				m_mapSoundDeviceOffsets[hash] = strtof( it->second.c_str(), NULL );
+		}
+	}
 	ini.GetValue( "Options", "ShowBeginnerHelper",				m_bShowBeginnerHelper );
 	ini.GetValue( "Options", "Language",						m_sLanguage );
 	ini.GetValue( "Options", "EndlessBreakEnabled",				m_bEndlessBreakEnabled );
@@ -768,6 +783,8 @@ void PrefsManager::SaveGlobalPrefsToDisk() const
 	ini.SetValue( "Options", "GetRankingName",					m_iGetRankingName);
 	ini.SetValue( "Options", "SmoothLines",						m_bSmoothLines );
 	ini.SetValue( "Options", "GlobalOffsetSeconds",				m_fGlobalOffsetSeconds );
+	for( std::map<unsigned,float>::const_iterator it = m_mapSoundDeviceOffsets.begin(); it != m_mapSoundDeviceOffsets.end(); ++it )
+		ini.SetValue( "Options", ssprintf("SoundDeviceOffset_%08X", it->first), it->second );
 
 	ini.SetValue( "Options", "CourseSortOrder",					m_iCourseSortOrder );
 	ini.SetValue( "Options", "MoveRandomToEnd",					m_bMoveRandomToEnd );
@@ -856,6 +873,32 @@ CString PrefsManager::GetSoundDrivers()
 		return (CString)DEFAULT_SOUND_DRIVER_LIST;
 	else
 		return m_sSoundDrivers;
+}
+
+void PrefsManager::SetCurrentSoundDevice( const CString &id, const CString &name )
+{
+	m_sCurrentSoundDeviceID = id;
+	m_sCurrentSoundDeviceName = name;
+	const unsigned hash = GetHashForString( id );
+	std::map<unsigned,float>::iterator it = m_mapSoundDeviceOffsets.find( hash );
+	if( it == m_mapSoundDeviceOffsets.end() )
+		m_mapSoundDeviceOffsets[hash] = m_fGlobalOffsetSeconds;
+	else
+		m_fGlobalOffsetSeconds = it->second;
+	LOG->Info( "Audio sync: device='%s', id=%08X, offset=%+.1f ms",
+		name.c_str(), hash, m_fGlobalOffsetSeconds * 1000.0f );
+}
+
+void PrefsManager::SetCurrentSoundDeviceOffset( float seconds )
+{
+	m_fGlobalOffsetSeconds = clamp( seconds, -0.250f, 0.250f );
+	if( !m_sCurrentSoundDeviceID.empty() )
+		m_mapSoundDeviceOffsets[GetHashForString(m_sCurrentSoundDeviceID)] = m_fGlobalOffsetSeconds;
+}
+
+float PrefsManager::GetCurrentSoundDeviceOffset() const
+{
+	return m_fGlobalOffsetSeconds;
 }
 
 int PrefsManager::GetCoinMode()

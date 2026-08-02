@@ -125,7 +125,7 @@ RageTexture* RageTextureManager::LoadTextureInternal( RageTextureID ID )
 	sExt.MakeLower();
 
 	RageTexture* pTexture;
-	if( sExt == "avi" || sExt == "mpg" || sExt == "mpeg" )
+	if( IsMovieExtension(sExt) )
 		pTexture = MakeRageMovieTexture( ID );
 	else
 		pTexture = new RageBitmapTexture( ID );

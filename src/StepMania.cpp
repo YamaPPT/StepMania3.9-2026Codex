@@ -1,4 +1,5 @@
 #include "global.h"
+#include "DiscordPresenceManager.h"
 
 #include "StepMania.h"
 
@@ -336,7 +337,7 @@ static void CheckSettings()
 #endif
 }
 
-#if defined(WIN32)
+#if defined(SUPPORT_D3D)
 #include "RageDisplay_D3D.h"
 #endif
 
@@ -1017,6 +1018,7 @@ int __stdcall WinMain(
 	//
 
 	GAMESTATE	= new GameState;
+	DiscordPresenceManager::Initialize();
 
 	/* This requires PREFSMAN, for PREFSMAN->m_bShowLoadingWindow. */
 	LoadingWindow *loading_window = MakeLoadingWindow();
@@ -1148,6 +1150,7 @@ int __stdcall WinMain(
 #endif
 
 	SAFE_DELETE( SCREENMAN );
+	DiscordPresenceManager::Shutdown();
     SAFE_DELETE( NSMAN );
 	/* Delete INPUTMAN before the other INPUTFILTER handlers, or an input
 	 * driver may try to send a message to INPUTFILTER after we delete it. */
@@ -1493,28 +1496,53 @@ void FocusChanged( bool bHasFocus )
 		RestoreAppPri();
 }
 
-static void CheckSkips( float fDeltaTime )
+static void UpdateFrameTimeDiagnostics( float fFrameSeconds, float fUpdateSeconds, float fDrawSeconds )
 {
 	if( !PREFSMAN->m_bLogSkips )
 		return;
 
-	static int iLastFPS = 0;
-	int iThisFPS = DISPLAY->GetFPS();
+	static float fIntervalSeconds = 0;
+	static float fTotalFrameSeconds = 0;
+	static float fMaxFrameSeconds = 0;
+	static float fMaxUpdateSeconds = 0;
+	static float fMaxDrawSeconds = 0;
+	static int iFrames = 0;
+	static int iOverBudgetFrames = 0;
+	static int iSevereFrames = 0;
 
-	/* If vsync is on, and we have a solid framerate (vsync == refresh and we've sustained this
-	 * for at least one frame), we expect the amount of time for the last frame to be 1/FPS. */
+	const int iConfiguredRefreshRate = DISPLAY->GetVideoModeParams().rate;
+	const int iRefreshRate = iConfiguredRefreshRate > 1 ? iConfiguredRefreshRate : max( DISPLAY->GetFPS(), 1 );
+	const float fFrameBudget = 1.0f / iRefreshRate;
 
-	if( iThisFPS != DISPLAY->GetVideoModeParams().rate || iThisFPS != iLastFPS )
-	{
-		iLastFPS = iThisFPS;
+	fIntervalSeconds += fFrameSeconds;
+	fTotalFrameSeconds += fFrameSeconds;
+	fMaxFrameSeconds = max( fMaxFrameSeconds, fFrameSeconds );
+	fMaxUpdateSeconds = max( fMaxUpdateSeconds, fUpdateSeconds );
+	fMaxDrawSeconds = max( fMaxDrawSeconds, fDrawSeconds );
+	++iFrames;
+	if( fFrameSeconds > fFrameBudget )
+		++iOverBudgetFrames;
+	if( fFrameSeconds > fFrameBudget * 2 )
+		++iSevereFrames;
+
+	if( fIntervalSeconds < 1.0f )
 		return;
-	}
 
-	const float fExpectedTime = 1.0f / iThisFPS;
-	const float fDifference = fDeltaTime - fExpectedTime;
-	if( fabsf(fDifference) > 0.002f && fabsf(fDifference) < 0.100f )
-		LOG->Trace("GameLoop timer skip: %i FPS, expected %.3f, got %.3f (%.3f difference)",
-			iThisFPS, fExpectedTime, fDeltaTime, fDifference );
+	const float fAverageFrameMs = iFrames ? fTotalFrameSeconds * 1000.0f / iFrames : 0;
+	const Screen *pTopScreen = SCREENMAN->GetTopScreen();
+	const CString sScreen = pTopScreen ? pTopScreen->GetName() : "(none)";
+	LOG->Trace( "FrameTime: screen=%s focused=%d refresh=%d frames=%d avg=%.3fms max=%.3fms updateMax=%.3fms drawMax=%.3fms overBudget=%d severe=%d",
+		sScreen.c_str(), g_bHasFocus ? 1 : 0, iRefreshRate, iFrames, fAverageFrameMs, fMaxFrameSeconds * 1000.0f,
+		fMaxUpdateSeconds * 1000.0f, fMaxDrawSeconds * 1000.0f, iOverBudgetFrames, iSevereFrames );
+
+	fIntervalSeconds = 0;
+	fTotalFrameSeconds = 0;
+	fMaxFrameSeconds = 0;
+	fMaxUpdateSeconds = 0;
+	fMaxDrawSeconds = 0;
+	iFrames = 0;
+	iOverBudgetFrames = 0;
+	iSevereFrames = 0;
 }
 
 static void GameLoop()
@@ -1531,8 +1559,6 @@ static void GameLoop()
 		if( PREFSMAN->m_fConstantUpdateDeltaSeconds > 0 )
 			fDeltaTime = PREFSMAN->m_fConstantUpdateDeltaSeconds;
 		
-		CheckSkips( fDeltaTime );
-
 		if( INPUTFILTER->IsBeingPressed( DeviceInput(DEVICE_KEYBOARD, KEY_TAB) ) ) {
 			if( INPUTFILTER->IsBeingPressed( DeviceInput(DEVICE_KEYBOARD, KEY_ACCENT) ) )
 				fDeltaTime = 0; /* both; stop time */
@@ -1544,6 +1570,7 @@ static void GameLoop()
 			fDeltaTime /= 4;
 		}
 
+		RageTimer updateTimer;
 		DISPLAY->Update( fDeltaTime );
 
 		/* Update SOUNDMAN early (before any RageSound::GetPosition calls), to flush position data. */
@@ -1565,20 +1592,27 @@ static void GameLoop()
 		LIGHTSMAN->Update( fDeltaTime );
 
 		HOOKS->Update( fDeltaTime );
+		const float fUpdateSeconds = updateTimer.GetDeltaTime();
 
 		/*
 		 * Render
 		 */
+		RageTimer drawTimer;
 		SCREENMAN->Draw();
+		const float fDrawSeconds = drawTimer.GetDeltaTime();
+		UpdateFrameTimeDiagnostics( fDeltaTime, fUpdateSeconds, fDrawSeconds );
 
 		/* If we don't have focus, give up lots of CPU. */
 		if( !g_bHasFocus )
 			usleep( 10000 );// give some time to other processes and threads
 #if defined(_WINDOWS)
-		/* In Windows, we want to give up some CPU for other threads.  Most OS's do
-		 * this more intelligently. */
-		else
-			usleep( 1000 );	// give some time to other processes and threads
+		/* A fixed Sleep(1) adds scheduler jitter to every frame.  This is especially
+		 * visible in an uncapped Gameplay loop, where the audio clock remains smooth
+		 * but the note field advances in uneven visual steps.  Vsync already yields
+		 * while presenting; without vsync, Sleep(0) yields only the remainder of this
+		 * thread's time slice without imposing a one millisecond minimum delay. */
+		else if( !DISPLAY->GetVideoModeParams().vsync )
+			usleep( 0 );
 #endif
 	}
 
@@ -1609,4 +1643,3 @@ static void GameLoop()
  * OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
  * PERFORMANCE OF THIS SOFTWARE.
  */
-

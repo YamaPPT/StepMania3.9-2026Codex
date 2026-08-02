@@ -4,11 +4,11 @@
 #include "RageLog.h"
 #include "StepMania.h"
 
-#pragma comment(lib, "dinput.lib")
+#pragma comment(lib, "dinput8.lib")
 #if defined(_WINDOWS)
 #pragma comment(lib, "dxguid.lib")
 #endif
-LPDIRECTINPUT dinput = NULL;
+LPDIRECTINPUT8 dinput = NULL;
 
 static int ConvertScancodeToKey( int scancode );
 static BOOL CALLBACK DIJoystick_EnumDevObjectsProc(LPCDIDEVICEOBJECTINSTANCE dev, LPVOID data);
@@ -27,19 +27,10 @@ bool DIDevice::Open()
 	LOG->Trace( "Opening device '%s'", JoystickInst.tszProductName );
 	buffered = true;
 	
-	LPDIRECTINPUTDEVICE tmpdevice;
-	HRESULT hr = dinput->CreateDevice( JoystickInst.guidInstance, &tmpdevice, NULL );
+	HRESULT hr = dinput->CreateDevice( JoystickInst.guidInstance, &Device, NULL );
 	if ( hr != DI_OK )
 	{
 		LOG->Info( hr_ssprintf(hr, "OpenDevice: IDirectInput_CreateDevice") );
-		return false;
-	}
-
-	hr = tmpdevice->QueryInterface( IID_IDirectInputDevice2, (LPVOID *) &Device );
-	tmpdevice->Release();
-	if ( hr != DI_OK )
-	{
-		LOG->Info( hr_ssprintf(hr, "OpenDevice(%s): IDirectInputDevice::QueryInterface", JoystickInst.tszProductName) );
 		return false;
 	}
 

@@ -18,6 +18,7 @@
  */
 
 #include "global.h"
+#include "DiscordPresenceManager.h"
 #include "ScreenManager.h"
 #include "IniFile.h"
 #include "GameConstantsAndTypes.h"
@@ -426,6 +427,7 @@ Screen *ScreenManager::GetTopScreen()
 
 void ScreenManager::Update( float fDeltaTime )
 {
+	DiscordPresenceManager::Update( fDeltaTime );
 	// Only update the topmost screen on the stack.
 
 	/* Screens take some time to load.  If we don't do this, then screens
@@ -577,6 +579,7 @@ void ScreenManager::SetFromNewScreen( Screen *pNewScreen, bool Stack )
 		ClearScreenStack();
 
 	m_ScreenStack.push_back( pNewScreen );
+	DiscordPresenceManager::SetScreen( pNewScreen->GetName() );
 	
 	PostMessageToTopScreen( SM_GainFocus, 0 );
 }
@@ -638,7 +641,9 @@ retry:
 		sClassName == "ScreenAppearanceOptions" || 
 		sClassName == "ScreenEdit" || 
 		sClassName == "ScreenEditMenu" || 
-		sClassName == "ScreenSoundOptions" ) 
+		sClassName == "ScreenSoundOptions" ||
+		sClassName == "ScreenAudioCalibration" )
+		/* ScreenAudioCalibration is also an operator/system screen. */
 		GAMESTATE->m_bIsOnSystemMenu = true;
 	else 
 		GAMESTATE->m_bIsOnSystemMenu = false;
@@ -718,6 +723,7 @@ void ScreenManager::PopTopScreen( ScreenMessage SM )
 	SendMessageToTopScreen( SM );
 	SendMessageToTopScreen( SM_GainFocus );
 	SendMessageToTopScreen( MessageToSend );
+	DiscordPresenceManager::SetScreen( m_ScreenStack.back()->GetName() );
 }
 
 void ScreenManager::PostMessageToTopScreen( ScreenMessage SM, float fDelay )

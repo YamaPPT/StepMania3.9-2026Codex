@@ -429,6 +429,26 @@ static void SoundVolume( int &sel, bool ToSel, const CStringArray &choices )
 	MoveMap( sel, PREFSMAN->m_fSoundVolume, ToSel, mapping, RageARRAYSIZE(mapping) );
 }
 
+static const float g_GlobalOffsetMapping[] = {
+	-0.100f,-0.075f,-0.050f,-0.040f,-0.030f,-0.020f,-0.015f,-0.010f,-0.005f,
+	0.000f,0.005f,0.010f,0.015f,0.020f,0.030f,0.040f,0.050f,0.075f,0.100f
+};
+
+static void GlobalOffsetChoices( CStringArray &out )
+{
+	for( unsigned i=0; i<RageARRAYSIZE(g_GlobalOffsetMapping); ++i )
+		out.push_back( ssprintf("%+.0f ms", g_GlobalOffsetMapping[i]*1000.0f) );
+}
+
+static void GlobalOffset( int &sel, bool ToSel, const CStringArray &choices )
+{
+	if( ToSel )
+		MoveMap( sel, PREFSMAN->m_fGlobalOffsetSeconds, true,
+			g_GlobalOffsetMapping, RageARRAYSIZE(g_GlobalOffsetMapping) );
+	else
+		PREFSMAN->SetCurrentSoundDeviceOffset( g_GlobalOffsetMapping[sel] );
+}
+
 
 static const ConfOption g_ConfOptions[] =
 {
@@ -518,6 +538,7 @@ static const ConfOption g_ConfOptions[] =
 	ConfOption( "Resampling\nQuality",	ResamplingQuality,	"FAST","NORMAL","HIGH QUALITY" ),
 	ConfOption( "Attract\nSound Frequency",	AttractSoundFrequency,	"NEVER","ALWAYS","2 TIMES","3 TIMES","4 TIMES","5 TIMES" ),
 	ConfOption( "Sound\nVolume",		SoundVolume,		"SILENT","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%" ),
+	ConfOption( "Audio Sync\nOffset", GlobalOffset, GlobalOffsetChoices ),
 	ConfOption( "", NULL )	// end marker
 };
 

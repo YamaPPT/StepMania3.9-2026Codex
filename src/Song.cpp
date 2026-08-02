@@ -735,12 +735,8 @@ void Song::TidyUpData()
 	if( !HasBGChanges() )
 	{
 		CStringArray arrayPossibleMovies;
-		GetDirListing( m_sSongDir + CString("*movie*.avi"), arrayPossibleMovies );
-		GetDirListing( m_sSongDir + CString("*movie*.mpg"), arrayPossibleMovies );
-		GetDirListing( m_sSongDir + CString("*movie*.mpeg"), arrayPossibleMovies );
-		GetDirListing( m_sSongDir + CString("*.avi"), arrayPossibleMovies );
-		GetDirListing( m_sSongDir + CString("*.mpg"), arrayPossibleMovies );
-		GetDirListing( m_sSongDir + CString("*.mpeg"), arrayPossibleMovies );
+		GetDirListingMovieFilesMatching( m_sSongDir, "*movie*", arrayPossibleMovies );
+		GetDirListingMovieFiles( m_sSongDir, arrayPossibleMovies );
 		/* Use this->GetBeatFromElapsedTime(0) instead of 0 to start when the
 		 * music starts. */
 		if( arrayPossibleMovies.size() == 1 )

@@ -19,14 +19,14 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <UseOfMfc>false</UseOfMfc>
     <CharacterSet>MultiByte</CharacterSet>
     <CLRSupport>false</CLRSupport>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <UseOfMfc>false</UseOfMfc>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
@@ -60,8 +60,8 @@
     <ClCompile>
       <AdditionalOptions>/EHa  /wd4430 /wd4996 /wd4458 /wd4018 /wd4456 /wd4457 /wd4459 /wd4838 /wd4996 /wd26812 /wd26495 /wd4244 /wd4306 /wd4389 /wd4305 %(AdditionalOptions)</AdditionalOptions>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(WindowsSDK_IncludePath);.;.\ThirdParty_rebuild\SDL-1.2.6\include;..\ThirdParty\vorbis;..\ThirdParty\libjpeg;.\ThirdParty_rebuild\lua-5.0\include;..\ThirdParty\dx80\include;..\ThirdParty;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;WINDOWS;DEBUG;_USING_V110_SDK71_;WINDOWS_IGNORE_PACKING_MISMATCH;_ITERATOR_DEBUG_LEVEL=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(WindowsSDK_IncludePath);.;.\ThirdParty_rebuild\SDL-1.2.6\include;..\ThirdParty\vorbis;..\ThirdParty\libjpeg;..\ThirdParty\libpng\source;..\ThirdParty\zlib;..\ThirdParty\discord-rpc\include;..\ThirdParty\discord-rpc\src;..\ThirdParty\discord-rpc\thirdparty;..\ThirdParty\ffmpeg-modern\include;.\ThirdParty_rebuild\lua-5.0\include;..\ThirdParty;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;WINDOWS;DEBUG;HAVE_FFMPEG_MODERN;_USING_V110_SDK71_;WINDOWS_IGNORE_PACKING_MISMATCH;_ITERATOR_DEBUG_LEVEL=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ExceptionHandling />
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
@@ -103,8 +103,8 @@
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Size</FavorSizeOrSpeed>
-      <AdditionalIncludeDirectories>$(WindowsSDK_IncludePath);.;.\ThirdParty_rebuild\SDL-1.2.6\include;..\ThirdParty\vorbis;..\ThirdParty\libjpeg;.\ThirdParty_rebuild\lua-5.0\include;..\ThirdParty\dx80\include;..\ThirdParty;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;WINDOWS;RELEASE;_USING_V110_SDK71_;WINDOWS_IGNORE_PACKING_MISMATCH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(WindowsSDK_IncludePath);.;.\ThirdParty_rebuild\SDL-1.2.6\include;..\ThirdParty\vorbis;..\ThirdParty\libjpeg;..\ThirdParty\libpng\source;..\ThirdParty\zlib;..\ThirdParty\discord-rpc\include;..\ThirdParty\discord-rpc\src;..\ThirdParty\discord-rpc\thirdparty;..\ThirdParty\ffmpeg-modern\include;.\ThirdParty_rebuild\lua-5.0\include;..\ThirdParty;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;WINDOWS;RELEASE;HAVE_FFMPEG_MODERN;_USING_V110_SDK71_;WINDOWS_IGNORE_PACKING_MISMATCH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <MinimalRebuild>false</MinimalRebuild>
       <ExceptionHandling />
@@ -184,10 +184,12 @@
     <ClCompile Include="arch\MovieTexture\MovieTexture_DShow.cpp" />
     <ClCompile Include="arch\MovieTexture\MovieTexture_DShowHelper.cpp" />
     <ClCompile Include="arch\MovieTexture\MovieTexture_FFMpeg.cpp" />
+    <ClCompile Include="arch\MovieTexture\MovieTexture_FFMpegModern.cpp" />
     <ClCompile Include="arch\MovieTexture\MovieTexture_Null.cpp" />
     <ClCompile Include="arch\Sound\DSoundHelpers.cpp" />
     <ClCompile Include="arch\Sound\RageSoundDriver_DSound.cpp" />
     <ClCompile Include="arch\Sound\RageSoundDriver_DSound_Software.cpp" />
+    <ClCompile Include="arch\Sound\RageSoundDriver_WASAPI.cpp" />
     <ClCompile Include="arch\Sound\RageSoundDriver_Generic_Software.cpp" />
     <ClCompile Include="arch\Sound\RageSoundDriver_Null.cpp" />
     <ClCompile Include="arch\Sound\RageSoundDriver_WaveOut.cpp" />
@@ -256,6 +258,7 @@
     <ClCompile Include="DifficultyList.cpp" />
     <ClCompile Include="DifficultyMeter.cpp" />
     <ClCompile Include="DifficultyRating.cpp" />
+    <ClCompile Include="DiscordPresenceManager.cpp" />
     <ClCompile Include="DualScrollBar.cpp" />
     <ClCompile Include="EditCoursesMenu.cpp" />
     <ClCompile Include="EditCoursesSongMenu.cpp" />
@@ -353,7 +356,6 @@
     <ClCompile Include="RadarValues.cpp" />
     <ClCompile Include="RageBitmapTexture.cpp" />
     <ClCompile Include="RageDisplay.cpp" />
-    <ClCompile Include="RageDisplay_D3D.cpp" />
     <ClCompile Include="RageDisplay_Null.cpp" />
     <ClCompile Include="RageDisplay_OGL.cpp" />
     <ClCompile Include="RageException.cpp" />
@@ -474,6 +476,7 @@
     <ClCompile Include="ScreenTestInput.cpp" />
     <ClCompile Include="ScreenTestLights.cpp" />
     <ClCompile Include="ScreenTestSound.cpp" />
+    <ClCompile Include="ScreenAudioCalibration.cpp" />
     <ClCompile Include="ScreenTextEntry.cpp" />
     <ClCompile Include="ScreenTitleMenu.cpp" />
     <ClCompile Include="ScreenUnlock.cpp" />
@@ -508,6 +511,41 @@
     <ClCompile Include="UnlockSystem.cpp" />
     <ClCompile Include="WheelNotifyIcon.cpp" />
     <ClCompile Include="XmlFile.cpp" />
+    <ClCompile Include="..\ThirdParty\libpng\source\png.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngerror.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngget.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngmem.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngpread.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngread.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngrio.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngrtran.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngrutil.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngset.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngtrans.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngwio.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngwrite.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngwtran.c" />
+    <ClCompile Include="..\ThirdParty\libpng\source\pngwutil.c" />
+    <ClCompile Include="..\ThirdParty\zlib\adler32.c" />
+    <ClCompile Include="..\ThirdParty\zlib\compress.c" />
+    <ClCompile Include="..\ThirdParty\zlib\crc32.c" />
+    <ClCompile Include="..\ThirdParty\zlib\deflate.c" />
+    <ClCompile Include="..\ThirdParty\zlib\gzclose.c" />
+    <ClCompile Include="..\ThirdParty\zlib\gzlib.c" />
+    <ClCompile Include="..\ThirdParty\zlib\gzread.c" />
+    <ClCompile Include="..\ThirdParty\zlib\gzwrite.c" />
+    <ClCompile Include="..\ThirdParty\zlib\infback.c" />
+    <ClCompile Include="..\ThirdParty\zlib\inffast.c" />
+    <ClCompile Include="..\ThirdParty\zlib\inflate.c" />
+    <ClCompile Include="..\ThirdParty\zlib\inftrees.c" />
+    <ClCompile Include="..\ThirdParty\zlib\trees.c" />
+    <ClCompile Include="..\ThirdParty\zlib\uncompr.c" />
+    <ClCompile Include="..\ThirdParty\zlib\zutil.c" />
+    <ClCompile Include="..\ThirdParty\discord-rpc\src\connection_win.cpp" />
+    <ClCompile Include="..\ThirdParty\discord-rpc\src\discord_rpc.cpp" />
+    <ClCompile Include="..\ThirdParty\discord-rpc\src\discord_register_win.cpp" />
+    <ClCompile Include="..\ThirdParty\discord-rpc\src\rpc_connection.cpp" />
+    <ClCompile Include="..\ThirdParty\discord-rpc\src\serialization.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ActiveAttackList.h" />
@@ -558,11 +596,13 @@
     <ClInclude Include="arch\MovieTexture\MovieTexture_DShow.h" />
     <ClInclude Include="arch\MovieTexture\MovieTexture_DShowHelper.h" />
     <ClInclude Include="arch\MovieTexture\MovieTexture_FFMpeg.h" />
+    <ClInclude Include="arch\MovieTexture\MovieTexture_FFMpegModern.h" />
     <ClInclude Include="arch\MovieTexture\MovieTexture_Null.h" />
     <ClInclude Include="arch\Sound\DSoundHelpers.h" />
     <ClInclude Include="arch\Sound\RageSoundDriver.h" />
     <ClInclude Include="arch\Sound\RageSoundDriver_DSound.h" />
     <ClInclude Include="arch\Sound\RageSoundDriver_DSound_Software.h" />
+    <ClInclude Include="arch\Sound\RageSoundDriver_WASAPI.h" />
     <ClInclude Include="arch\Sound\RageSoundDriver_Generic_Software.h" />
     <ClInclude Include="arch\Sound\RageSoundDriver_Null.h" />
     <ClInclude Include="arch\Sound\RageSoundDriver_WaveOut.h" />
@@ -645,6 +685,7 @@
     <ClInclude Include="DifficultyList.h" />
     <ClInclude Include="DifficultyMeter.h" />
     <ClInclude Include="DifficultyRating.h" />
+    <ClInclude Include="DiscordPresenceManager.h" />
     <ClInclude Include="DualScrollBar.h" />
     <ClInclude Include="EditCoursesMenu.h" />
     <ClInclude Include="EditCoursesSongMenu.h" />
@@ -873,6 +914,7 @@
     <ClInclude Include="ScreenTestInput.h" />
     <ClInclude Include="ScreenTestLights.h" />
     <ClInclude Include="ScreenTestSound.h" />
+    <ClInclude Include="ScreenAudioCalibration.h" />
     <ClInclude Include="ScreenTextEntry.h" />
     <ClInclude Include="ScreenTitleMenu.h" />
     <ClInclude Include="ScreenUnlock.h" />
@@ -922,6 +964,16 @@
     <None Include="StepMania.xpm" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ItemGroup>
+    <ModernFFmpegDll Include="..\ThirdParty\ffmpeg-modern\bin\avcodec-61.dll" />
+    <ModernFFmpegDll Include="..\ThirdParty\ffmpeg-modern\bin\avformat-61.dll" />
+    <ModernFFmpegDll Include="..\ThirdParty\ffmpeg-modern\bin\avutil-59.dll" />
+    <ModernFFmpegDll Include="..\ThirdParty\ffmpeg-modern\bin\swresample-5.dll" />
+    <ModernFFmpegDll Include="..\ThirdParty\ffmpeg-modern\bin\swscale-8.dll" />
+  </ItemGroup>
+  <Target Name="CopyModernFFmpegDlls" AfterTargets="Build">
+    <Copy SourceFiles="@(ModernFFmpegDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>

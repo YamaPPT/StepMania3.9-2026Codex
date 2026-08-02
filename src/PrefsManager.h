@@ -5,6 +5,7 @@
 
 #include "PlayerNumber.h"
 #include "Grade.h"	// for NUM_GRADE_TIERS
+#include <map>
 
 class IPreference;
 class IniFile;
@@ -174,6 +175,9 @@ public:
 	bool			m_bFirstRun;
 	bool			m_bAutoMapOnJoyChange;
 	float			m_fGlobalOffsetSeconds;
+	std::map<unsigned, float> m_mapSoundDeviceOffsets;
+	CString			m_sCurrentSoundDeviceID;
+	CString			m_sCurrentSoundDeviceName;
 	int				m_iProgressiveLifebar;
 	int				m_iProgressiveStageLifebar;
 	int				m_iProgressiveNonstopLifebar;
@@ -287,6 +291,9 @@ public:
 
 	// wrappers
 	CString GetSoundDrivers();
+	void SetCurrentSoundDevice( const CString &id, const CString &name );
+	void SetCurrentSoundDeviceOffset( float seconds );
+	float GetCurrentSoundDeviceOffset() const;
 
 
 	void ReadGlobalPrefsFromDisk();

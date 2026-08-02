@@ -21,8 +21,8 @@ static BOOL CALLBACK EnumDevices( const DIDEVICEINSTANCE *pdidInstance, void *pC
 
 	switch( pdidInstance->dwDevType & 0xFF )
 	{
-	case DIDEVTYPE_KEYBOARD: device.type = device.KEYBOARD; break;
-	case DIDEVTYPE_JOYSTICK: device.type = device.JOYSTICK; break;
+	case DI8DEVTYPE_KEYBOARD: device.type = device.KEYBOARD; break;
+	case DI8DEVTYPE_JOYSTICK: device.type = device.JOYSTICK; break;
 	default: return DIENUM_CONTINUE;
 	}
 
@@ -75,17 +75,17 @@ InputHandler_DInput::InputHandler_DInput()
 	g_NumJoysticks = 0;
 
 	AppInstance inst;	
-	HRESULT hr = DirectInputCreate(inst.Get(), DIRECTINPUT_VERSION, &dinput, NULL);
+	HRESULT hr = DirectInput8Create(inst.Get(), DIRECTINPUT_VERSION, IID_IDirectInput8, (void **)&dinput, NULL);
 	if ( hr != DI_OK )
 		RageException::Throw( hr_ssprintf(hr, "InputHandler_DInput: DirectInputCreate") );
 
 	LOG->Trace( "InputHandler_DInput: IDirectInput::EnumDevices(DIDEVTYPE_KEYBOARD)" );
-	hr = dinput->EnumDevices( DIDEVTYPE_KEYBOARD, EnumDevices, NULL, DIEDFL_ATTACHEDONLY );
+	hr = dinput->EnumDevices( DI8DEVTYPE_KEYBOARD, EnumDevices, NULL, DIEDFL_ATTACHEDONLY );
 	if ( hr != DI_OK )
 		RageException::Throw( hr_ssprintf(hr, "InputHandler_DInput: IDirectInput::EnumDevices") );
 
 	LOG->Trace( "InputHandler_DInput: IDirectInput::EnumDevices(DIDEVTYPE_JOYSTICK)" );
-	hr = dinput->EnumDevices( DIDEVTYPE_JOYSTICK, EnumDevices, NULL, DIEDFL_ATTACHEDONLY );
+	hr = dinput->EnumDevices( DI8DEVTYPE_JOYSTICK, EnumDevices, NULL, DIEDFL_ATTACHEDONLY );
 	if ( hr != DI_OK )
 		RageException::Throw( hr_ssprintf(hr, "InputHandler_DInput: IDirectInput::EnumDevices") );
 
@@ -145,7 +145,7 @@ InputHandler_DInput::~InputHandler_DInput()
 		Devices[i].Close();
 
 	Devices.clear();
-	IDirectInput_Release(dinput);
+	dinput->Release();
 	dinput = NULL;
 }
 
@@ -206,18 +206,18 @@ static int TranslatePOV(DWORD value)
 	return HAT_VALS[value];
 }
 
-HRESULT GetDeviceState(LPDIRECTINPUTDEVICE2 dev, int size, void *ptr)
+HRESULT GetDeviceState(LPDIRECTINPUTDEVICE8 dev, int size, void *ptr)
 {
-	HRESULT hr = IDirectInputDevice2_GetDeviceState(dev, size, ptr);
+	HRESULT hr = IDirectInputDevice8_GetDeviceState(dev, size, ptr);
 	if ( hr == DIERR_INPUTLOST || hr == DIERR_NOTACQUIRED ) {
-		hr = IDirectInputDevice2_Acquire(dev);
+		hr = IDirectInputDevice8_Acquire(dev);
 		if ( hr != DI_OK )
 		{
 			LOG->Trace( hr_ssprintf(hr, "?") );
 			return hr;
 		}
 
-		hr = IDirectInputDevice2_GetDeviceState(dev, size, ptr);
+		hr = IDirectInputDevice8_GetDeviceState(dev, size, ptr);
 	}
 
 	return hr;
@@ -332,13 +332,13 @@ void InputHandler_DInput::UpdatePolled(DIDevice &device, const RageTimer &tm)
 	}
 }
 
-void InputHandler_DInput::UpdateBuffered(DIDevice &device, const RageTimer &tm)
+void InputHandler_DInput::UpdateBuffered(DIDevice &device, const RageTimer & /*tm*/)
 {
 	DWORD numevents;
 	DIDEVICEOBJECTDATA evtbuf[INPUT_QSIZE];
 
 	numevents = INPUT_QSIZE;
-	HRESULT hr = IDirectInputDevice2_GetDeviceData( device.Device, sizeof(DIDEVICEOBJECTDATA), evtbuf, &numevents, 0);
+	HRESULT hr = IDirectInputDevice8_GetDeviceData( device.Device, sizeof(DIDEVICEOBJECTDATA), evtbuf, &numevents, 0);
 	if ( hr == DIERR_INPUTLOST || hr == DIERR_NOTACQUIRED )
 		return;
 
@@ -354,8 +354,21 @@ void InputHandler_DInput::UpdateBuffered(DIDevice &device, const RageTimer &tm)
 	if( GetForegroundWindow() != g_hWndMain )
 		return;
 
+	/* DIDEVICEOBJECTDATA timestamps record when each event occurred, not when
+	 * this thread happened to wake up.  Preserve that distinction so a brief
+	 * frame or scheduler delay does not shift a batch of inputs to the same
+	 * judgment time.  DWORD subtraction intentionally handles tick wraparound. */
+	const DWORD dwNow = GetTickCount();
+	const RageTimer tmNow;
+
 	for(int i = 0; i < (int) numevents; ++i)
 	{
+		RageTimer tmEvent = tmNow;
+		const DWORD dwAge = dwNow - evtbuf[i].dwTimeStamp;
+		/* Reject timestamps from a different clock domain or stale queued input. */
+		if( evtbuf[i].dwTimeStamp != 0 && dwAge <= 10000 )
+			tmEvent = tmNow + (-float(dwAge) / 1000.0f);
+
 		for(unsigned j = 0; j < device.Inputs.size(); ++j)
 		{
 			const input_t &in = device.Inputs[j];
@@ -367,11 +380,11 @@ void InputHandler_DInput::UpdateBuffered(DIDevice &device, const RageTimer &tm)
 			switch(in.type)
 			{
 			case in.KEY:
-				ButtonPressed(DeviceInput(dev, in.num, -1, tm), !!(evtbuf[i].dwData & 0x80));
+				ButtonPressed(DeviceInput(dev, in.num, -1, tmEvent), !!(evtbuf[i].dwData & 0x80));
 				break;
 
 			case in.BUTTON:
-				ButtonPressed(DeviceInput(dev, JOY_1 + in.num, -1, tm), !!evtbuf[i].dwData);
+				ButtonPressed(DeviceInput(dev, JOY_1 + in.num, -1, tmEvent), !!evtbuf[i].dwData);
 				break;
 
 			case in.AXIS:
@@ -394,17 +407,17 @@ void InputHandler_DInput::UpdateBuffered(DIDevice &device, const RageTimer &tm)
 				}
 
 				float l = SCALE( int(evtbuf[i].dwData), 0.0f, 100.0f, 0.0f, 1.0f );
-				ButtonPressed(DeviceInput(dev, up, max(-l,0), tm), int(evtbuf[i].dwData) < -50);
-				ButtonPressed(DeviceInput(dev, down, max(+l,0), tm), int(evtbuf[i].dwData) > 50);
+				ButtonPressed(DeviceInput(dev, up, max(-l,0), tmEvent), int(evtbuf[i].dwData) < -50);
+				ButtonPressed(DeviceInput(dev, down, max(+l,0), tmEvent), int(evtbuf[i].dwData) > 50);
 				break;
 			}
 			case in.HAT:
 		    {
 				const int pos = TranslatePOV(evtbuf[i].dwData);
-				ButtonPressed(DeviceInput(dev, JOY_HAT_UP, -1, tm), !!(pos & HAT_UP_MASK));
-				ButtonPressed(DeviceInput(dev, JOY_HAT_DOWN, -1, tm), !!(pos & HAT_DOWN_MASK));
-				ButtonPressed(DeviceInput(dev, JOY_HAT_LEFT, -1, tm), !!(pos & HAT_LEFT_MASK));
-				ButtonPressed(DeviceInput(dev, JOY_HAT_RIGHT, -1, tm), !!(pos & HAT_RIGHT_MASK));
+				ButtonPressed(DeviceInput(dev, JOY_HAT_UP, -1, tmEvent), !!(pos & HAT_UP_MASK));
+				ButtonPressed(DeviceInput(dev, JOY_HAT_DOWN, -1, tmEvent), !!(pos & HAT_DOWN_MASK));
+				ButtonPressed(DeviceInput(dev, JOY_HAT_LEFT, -1, tmEvent), !!(pos & HAT_LEFT_MASK));
+				ButtonPressed(DeviceInput(dev, JOY_HAT_RIGHT, -1, tmEvent), !!(pos & HAT_RIGHT_MASK));
 		    }
 			}
 		}
@@ -416,16 +429,16 @@ void InputHandler_DInput::PollAndAcquireDevices()
 {
 	for( unsigned i = 0; i < Devices.size(); ++i )
 	{
-		HRESULT hr = IDirectInputDevice2_Poll( Devices[i].Device );
+		HRESULT hr = IDirectInputDevice8_Poll( Devices[i].Device );
 		if ( hr == DIERR_INPUTLOST || hr == DIERR_NOTACQUIRED )
 		{
 			/* This will fail with "access denied" on the keyboard if we don't
 			 * have focus. */
-			hr = IDirectInputDevice2_Acquire( Devices[i].Device );
+			hr = IDirectInputDevice8_Acquire( Devices[i].Device );
 			if ( hr != DI_OK )
 				continue;
 
-			IDirectInputDevice2_Poll( Devices[i].Device );
+			IDirectInputDevice8_Poll( Devices[i].Device );
 		}
 	}
 }
@@ -473,11 +486,11 @@ void InputHandler_DInput::InputThreadMain()
         
 		BufferedDevices.push_back( &Devices[i] );
 
-		IDirectInputDevice2_Unacquire(Devices[i].Device);
-		HRESULT hr = IDirectInputDevice2_SetEventNotification(Devices[i].Device, Handle);
+		IDirectInputDevice8_Unacquire(Devices[i].Device);
+		HRESULT hr = IDirectInputDevice8_SetEventNotification(Devices[i].Device, Handle);
 		if( FAILED(hr) )
 			LOG->Warn("IDirectInputDevice2_SetEventNotification failed on %i", i);
-		IDirectInputDevice2_Acquire(Devices[i].Device);
+		IDirectInputDevice8_Acquire(Devices[i].Device);
 	}
 
 	while(!shutdown)
@@ -516,8 +529,8 @@ void InputHandler_DInput::InputThreadMain()
 		if( !Devices[i].buffered )
 			continue;
 
-		IDirectInputDevice2_Unacquire(Devices[i].Device);
-        IDirectInputDevice2_SetEventNotification( Devices[i].Device, NULL );
+		IDirectInputDevice8_Unacquire(Devices[i].Device);
+		IDirectInputDevice8_SetEventNotification( Devices[i].Device, NULL );
 	}
 
 	CloseHandle(Handle);

@@ -17,6 +17,9 @@
 #ifdef HAVE_FFMPEG
 #include "MovieTexture_FFMpeg.h"
 #endif
+#ifdef HAVE_FFMPEG_MODERN
+#include "MovieTexture_FFMpegModern.h"
+#endif
 
 void ForceToAscii( CString &str )
 {
@@ -69,6 +72,10 @@ bool RageMovieTexture::GetFourCC( CString fn, CString &handler, CString &type )
 
 static void DumpAVIDebugInfo( CString fn )
 {
+	const CString ext = GetExtension( fn );
+	if( ext.CompareNoCase("avi") && ext.CompareNoCase("mpg") && ext.CompareNoCase("mpeg") )
+		return;
+
 	CString type, handler;
 	if( !RageMovieTexture::GetFourCC( fn, handler, type ) )
 		return;
@@ -80,6 +87,9 @@ static void DumpAVIDebugInfo( CString fn )
 RageMovieTexture *MakeRageMovieTexture(RageTextureID ID)
 {
 	DumpAVIDebugInfo( ID.filename );
+	const CString extension = GetExtension( ID.filename );
+	const bool legacyMovie = !extension.CompareNoCase("avi") ||
+		!extension.CompareNoCase("mpg") || !extension.CompareNoCase("mpeg");
 
 	CStringArray DriversToTry;
 	split(PREFSMAN->m_sMovieDrivers, ",", DriversToTry, true);
@@ -93,6 +103,13 @@ RageMovieTexture *MakeRageMovieTexture(RageTextureID ID)
 		try {
 			Driver = DriversToTry[i];
 			LOG->Trace("Initializing driver: %s", Driver.c_str());
+#ifdef HAVE_FFMPEG_MODERN
+			/* Keep legacy AVI/MPEG on the proven backend.  Apart from preserving
+			 * compatibility, this prevents the old and modern FFmpeg ABIs from
+			 * being used for the same file during the transition. */
+			if (!Driver.CompareNoCase("FFMpegModern") && !legacyMovie)
+				ret = new MovieTexture_FFMpegModern(ID);
+#endif
 #ifdef _WINDOWS
 			if (!Driver.CompareNoCase("DShow")) ret = new MovieTexture_DShow(ID);
 #endif

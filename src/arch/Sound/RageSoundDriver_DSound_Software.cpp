@@ -72,6 +72,10 @@ RageSound_DSound_Software::RageSound_DSound_Software()
 	if( PREFSMAN->m_iSoundWriteAhead )
 		max_writeahead = PREFSMAN->m_iSoundWriteAhead;
 
+	LOG->Info( "DirectSound-sw: %d Hz, %d-bit stereo, buffer=%d frames (%.2f ms), chunk=%d frames (%.2f ms)",
+		samplerate, 16, max_writeahead, max_writeahead * 1000.0f / samplerate,
+		chunksize(), chunksize() * 1000.0f / samplerate );
+
 	/* Create a DirectSound stream, but don't force it into hardware. */
 	pcm = new DSoundBuf( ds, DSoundBuf::HW_DONT_CARE, channels, samplerate, 16, max_writeahead );
 

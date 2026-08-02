@@ -385,6 +385,14 @@ GameSoundManager::~GameSoundManager()
 
 float GameSoundManager::GetFrameTimingAdjustment( float fDeltaTime )
 {
+	/* This compensation was written for low-resolution schedulers such as
+	 * Win9x.  On current Windows systems the audio position already carries a
+	 * high-resolution timestamp.  Quantizing it again against an integer FPS
+	 * estimate can make a 120 Hz note field move unevenly even while the FPS
+	 * counter remains steady. */
+#if defined(_WINDOWS)
+	return 0;
+#else
 	/*
 	 * We get one update per frame, and we're updated early, almost immediately after vsync,
 	 * near the beginning of the game loop.  However, it's very likely that we'll lose the
@@ -416,6 +424,7 @@ float GameSoundManager::GetFrameTimingAdjustment( float fDeltaTime )
 
 	/* Subtract the extra delay. */
 	return min( -fExtraDelay, 0 );
+#endif
 }
 
 void GameSoundManager::Update( float fDeltaTime )
@@ -478,7 +487,24 @@ void GameSoundManager::Update( float fDeltaTime )
 	}
 
 	CHECKPOINT_M( ssprintf("%f", fSeconds) );
-	GAMESTATE->UpdateSongPosition( fSeconds+fAdjust, g_Playing->m_Timing, tm+fAdjust );
+
+	/* DirectSound's reported play cursor commonly advances in roughly 10 ms
+	 * steps.  At 120 Hz that makes the visual song clock repeat and then jump,
+	 * even though audio playback itself is continuous.  Predict from the last
+	 * timestamp and gently correct small cursor quantization errors.  Real
+	 * discontinuities (seek, loop, song change) still snap immediately. */
+	float fVisualSeconds = fSeconds;
+	if( !approximate && !GAMESTATE->m_LastBeatUpdate.IsZero() )
+	{
+		const float fRate = g_Playing->m_Music->GetPlaybackRate();
+		const float fPredictedSeconds = GAMESTATE->m_fMusicSeconds +
+			(tm - GAMESTATE->m_LastBeatUpdate) * fRate;
+		const float fCursorError = fSeconds - fPredictedSeconds;
+		if( fabsf(fCursorError) <= 0.025f )
+			fVisualSeconds = fPredictedSeconds + fCursorError * 0.10f;
+	}
+
+	GAMESTATE->UpdateSongPosition( fVisualSeconds+fAdjust, g_Playing->m_Timing, tm+fAdjust );
 }
 
 
@@ -636,4 +662,3 @@ float GameSoundManager::GetPlayLatency() const
  * OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
  * PERFORMANCE OF THIS SOFTWARE.
  */
-

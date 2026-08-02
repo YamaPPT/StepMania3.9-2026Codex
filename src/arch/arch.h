@@ -27,19 +27,22 @@ RageSoundDriver *MakeRageSoundDriver(CString drivers);
 #elif defined(DARWIN)
 	#define DEFAULT_SOUND_DRIVER_LIST "CoreAudio,QT1"
 #elif defined(_WINDOWS)
-	#define DEFAULT_SOUND_DRIVER_LIST "DirectSound,DirectSound-sw,WaveOut"
+	#define DEFAULT_SOUND_DRIVER_LIST "WASAPI,DirectSound,DirectSound-sw,WaveOut"
 #elif defined(_XBOX)
 	#define DEFAULT_SOUND_DRIVER_LIST "DirectSound"
 #else
 	#define DEFAULT_SOUND_DRIVER_LIST "Null"
 #endif
 
-#define DEFAULT_MOVIE_DRIVER_LIST "FFMpeg,Null"
+#ifdef HAVE_FFMPEG_MODERN
+	#define DEFAULT_MOVIE_DRIVER_LIST "FFMpegModern,FFMpeg,Null"
+#else
+	#define DEFAULT_MOVIE_DRIVER_LIST "FFMpeg,Null"
+#endif
 
 /* Choose your renderers. */
 #if defined(_WINDOWS)
 #define SUPPORT_OPENGL
-#define SUPPORT_D3D
 #elif defined(_XBOX)
 #define SUPPORT_D3D
 #else

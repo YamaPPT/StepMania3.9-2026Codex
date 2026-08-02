@@ -196,8 +196,6 @@ CString vssprintf( const char *fmt, va_list argList)
 #include "D3DX8Core.h"
 #else
 #include "windows.h"
-#include "Dxerr8.h"
-#pragma comment(lib, "Dxerr8.lib")
 #endif
 
 CString hr_ssprintf( int hr, const char *fmt, ...)
@@ -211,7 +209,10 @@ CString hr_ssprintf( int hr, const char *fmt, ...)
 	char szError[1024] = "";
 	D3DXGetErrorString( hr, szError, sizeof(szError) );
 #else	
-	const char *szError = DXGetErrorString8( hr );
+	char szError[1024] = "";
+	if( FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+		0, hr, 0, szError, sizeof(szError), NULL) == 0 )
+		snprintf( szError, sizeof(szError), "HRESULT 0x%08X", (unsigned)hr );
 #endif
 
 	return s + ssprintf( " (%s)", szError );
@@ -432,6 +433,35 @@ CString GetExtension( const CString &sPath )
 		return ""; /* rare: path/dir.ext/fn */
 
 	return sPath.substr( pos+1, sPath.size()-pos+1 );
+}
+
+bool IsMovieExtension( const CString &sExtension )
+{
+	CString sExt = sExtension;
+	if( !sExt.empty() && sExt[0] == '.' )
+		sExt.erase( 0, 1 );
+	sExt.MakeLower();
+
+	return sExt == "avi" || sExt == "mpg" || sExt == "mpeg" ||
+		sExt == "mp4" || sExt == "m4v" || sExt == "webm" ||
+		sExt == "mkv";
+}
+
+bool IsMovieFile( const CString &sPath )
+{
+	return IsMovieExtension( GetExtension(sPath) );
+}
+
+void GetDirListingMovieFiles( const CString &sDir, CStringArray &AddTo, bool bReturnPathToo )
+{
+	GetDirListingMovieFilesMatching( sDir, "*", AddTo, bReturnPathToo );
+}
+
+void GetDirListingMovieFilesMatching( const CString &sDir, const CString &sNamePattern, CStringArray &AddTo, bool bReturnPathToo )
+{
+	static const char *extensions[] = { "avi", "mpg", "mpeg", "mp4", "m4v", "webm", "mkv", NULL };
+	for( int i = 0; extensions[i] != NULL; ++i )
+		GetDirListing( sDir + sNamePattern + "." + extensions[i], AddTo, false, bReturnPathToo );
 }
 
 CString GetCwd()

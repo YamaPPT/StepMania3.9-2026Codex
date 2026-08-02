@@ -15,7 +15,6 @@ RandomMovies/
 Release/
 Songs/
 Themes/
-ThirdParty/
 Utils/
 src/StepMania.suo
 **/*.vcproj.*.user
@@ -28,3 +27,11 @@ src/crypto51/d2utmpwOSSWZ
 crashinfo.txt
 BlueSocket/**
 Screenshots/
+
+# Keep only the FFmpeg runtime DLLs and SDK headers used by the project.
+ThirdParty/ffmpeg-modern/doc/
+ThirdParty/ffmpeg-modern/lib/
+ThirdParty/ffmpeg-modern/presets/
+ThirdParty/ffmpeg-modern/bin/*.exe
+ThirdParty/ffmpeg-modern/bin/avdevice-*.dll
+ThirdParty/ffmpeg-modern/bin/avfilter-*.dll

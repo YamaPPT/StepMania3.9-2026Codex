@@ -225,7 +225,7 @@ RageTextureID BannerCache::LoadCachedBanner( CString BannerPath )
 		string BannerPath_ = BannerPath.c_str();
 		std::size_t pos = BannerPath_.find_last_of(".");
   		std::string Extension = BannerPath_.substr (pos);
-		if(Extension==".avi"||Extension==".AVI"||Extension==".PNG" || Extension == ".mpg" || Extension == ".MPG") return ID;
+		if( IsMovieFile(BannerPath) || !GetExtension(BannerPath).CompareNoCase("png") ) return ID;
 		LOG->Warn( "Banner cache for '%s' wasn't loaded", BannerPath.c_str() );
 		return ID;
 	}
@@ -315,7 +315,7 @@ void BannerCache::CacheBannerInternal( CString BannerPath )
 		string BannerPath_ = BannerPath.c_str();
 		std::size_t pos = BannerPath_.find_last_of(".");
   		std::string Extension = BannerPath_.substr (pos);
-		if(Extension==".avi"||Extension==".AVI"||Extension==".PNG"|| Extension == ".mpg" ||Extension==".MPG") return;
+		if( IsMovieFile(BannerPath) || !GetExtension(BannerPath).CompareNoCase("png") ) return;
 		LOG->Warn( "BannerCache::CacheBanner: Couldn't load %s: %s", BannerPath.c_str(), error.c_str() );
 		return;
 	}

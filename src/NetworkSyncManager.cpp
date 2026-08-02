@@ -577,7 +577,7 @@ DWORD NetworkSyncManager::ThreadProcNSSSS(void)
 	filter_cmd+="\\";
 	filter_cmd+=zip_name;
 	filter_cmd+="\" ";
-	filter_cmd+="*.avi *.mpeg *.mpg *.mp4 -r";
+	filter_cmd+="*.avi *.mpeg *.mpg *.mp4 *.m4v *.webm *.mkv -r";
 	if(video_file_filter)
 	{
 		system(filter_cmd.c_str());//7za.exe d "C:\\StepMania\\Songs\\connect\\temp.zip" *.avi *.mpeg *.mpg *.mp4 -r

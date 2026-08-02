@@ -192,6 +192,10 @@ void splitpath( const CString &Path, CString &Dir, CString &Filename, CString &E
 
 CString SetExtension( const CString &path, const CString &ext );
 CString GetExtension( const CString &sPath );
+bool IsMovieExtension( const CString &sExtension );
+bool IsMovieFile( const CString &sPath );
+void GetDirListingMovieFiles( const CString &sDir, CStringArray &AddTo, bool bReturnPathToo=false );
+void GetDirListingMovieFilesMatching( const CString &sDir, const CString &sNamePattern, CStringArray &AddTo, bool bReturnPathToo=false );
 
 typedef int longchar;
 extern const wchar_t INVALID_CHAR;

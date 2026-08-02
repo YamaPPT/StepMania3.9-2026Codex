@@ -6,10 +6,7 @@
 #include "RageSurface.h"
 
 #if defined(WIN32)
-#  include "libpng/include/png.h"
-#  if defined(_WINDOWS)
-#    pragma comment(lib, "../ThirdParty/libpng/lib/libpng.lib")
-#  endif
+#  include "../ThirdParty/libpng/source/png.h"
 #  pragma warning(disable: 4611) /* interaction between '_setjmp' and C++ object destruction is non-portable */
 #else
 #  include <png.h>

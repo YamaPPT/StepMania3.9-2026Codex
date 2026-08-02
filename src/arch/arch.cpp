@@ -10,6 +10,10 @@
 #include "arch.h"
 #include "arch_platform.h"
 
+#ifdef _WINDOWS
+#include "Sound/RageSoundDriver_WASAPI.h"
+#endif
+
 LoadingWindow *MakeLoadingWindow()
 {
 	if( !PREFSMAN->m_bShowLoadingWindow )
@@ -93,6 +97,7 @@ RageSoundDriver *MakeRageSoundDriver(CString drivers)
 			LOG->Trace("Initializing driver: %s", DriversToTry[i].c_str());
 
 #ifdef _WINDOWS
+			if(!DriversToTry[i].CompareNoCase("WASAPI")) ret = new RageSound_WASAPI;
 			if(!DriversToTry[i].CompareNoCase("DirectSound")) ret = new RageSound_DSound;
 			if(!DriversToTry[i].CompareNoCase("DirectSound-sw")) ret = new RageSound_DSound_Software;
 			if(!DriversToTry[i].CompareNoCase("WaveOut")) ret = new RageSound_WaveOut;

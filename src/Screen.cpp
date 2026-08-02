@@ -279,6 +279,7 @@ void Screen::ClearMessageQueue( const ScreenMessage SM )
 #include "ScreenTest.h"
 #include "ScreenTestFonts.h"
 #include "ScreenTestSound.h"
+#include "ScreenAudioCalibration.h"
 #include "ScreenTitleMenu.h"
 #include "ScreenNetSelectMusic.h"
 #include "ScreenNetEvaluation.h"
@@ -350,6 +351,7 @@ Screen* Screen::Create( CString sClassName )
 	IF_RETURN( ScreenTest );
 	IF_RETURN( ScreenTestFonts );
 	IF_RETURN( ScreenTestSound );
+	IF_RETURN( ScreenAudioCalibration );
 	IF_RETURN( ScreenTitleMenu );
 	IF_RETURN( ScreenEz2SelectMusic );
 	IF_RETURN( ScreenRanking );

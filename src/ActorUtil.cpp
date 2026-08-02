@@ -247,9 +247,7 @@ Actor* MakeActor( RageTextureID ID )
 		sExt=="jpg" || 
 		sExt=="gif" || 
 		sExt=="bmp" || 
-		sExt=="avi" || 
-		sExt=="mpeg" || 
-		sExt=="mpg" ||
+		IsMovieExtension(sExt) ||
 		sExt=="sprite" )
 	{
 		Sprite* pSprite = new Sprite;

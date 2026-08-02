@@ -267,6 +267,9 @@
     <ClCompile Include="ScreenTestSound.cpp">
       <Filter>Screens</Filter>
     </ClCompile>
+    <ClCompile Include="ScreenAudioCalibration.cpp">
+      <Filter>Screens</Filter>
+    </ClCompile>
     <ClCompile Include="ScreenTextEntry.cpp">
       <Filter>Screens</Filter>
     </ClCompile>
@@ -474,6 +477,9 @@
     <ClCompile Include="arch\Sound\RageSoundDriver_DSound_Software.cpp">
       <Filter>StepMania\arch\Sound</Filter>
     </ClCompile>
+    <ClCompile Include="arch\Sound\RageSoundDriver_WASAPI.cpp">
+      <Filter>StepMania\arch\Sound</Filter>
+    </ClCompile>
     <ClCompile Include="arch\Sound\RageSoundDriver_Generic_Software.cpp">
       <Filter>StepMania\arch\Sound</Filter>
     </ClCompile>
@@ -514,6 +520,9 @@
       <Filter>StepMania\arch\MovieTexture</Filter>
     </ClCompile>
     <ClCompile Include="arch\MovieTexture\MovieTexture_FFMpeg.cpp">
+      <Filter>StepMania\arch\MovieTexture</Filter>
+    </ClCompile>
+    <ClCompile Include="arch\MovieTexture\MovieTexture_FFMpegModern.cpp">
       <Filter>StepMania\arch\MovieTexture</Filter>
     </ClCompile>
     <ClCompile Include="arch\MovieTexture\MovieTexture_Null.cpp">
@@ -1361,6 +1370,9 @@
     <ClInclude Include="ScreenTestSound.h">
       <Filter>Screens</Filter>
     </ClInclude>
+    <ClInclude Include="ScreenAudioCalibration.h">
+      <Filter>Screens</Filter>
+    </ClInclude>
     <ClInclude Include="ScreenTextEntry.h">
       <Filter>Screens</Filter>
     </ClInclude>
@@ -1601,6 +1613,9 @@
     <ClInclude Include="arch\Sound\RageSoundDriver_DSound_Software.h">
       <Filter>StepMania\arch\Sound</Filter>
     </ClInclude>
+    <ClInclude Include="arch\Sound\RageSoundDriver_WASAPI.h">
+      <Filter>StepMania\arch\Sound</Filter>
+    </ClInclude>
     <ClInclude Include="arch\Sound\RageSoundDriver_Generic_Software.h">
       <Filter>StepMania\arch\Sound</Filter>
     </ClInclude>
@@ -1641,6 +1656,9 @@
       <Filter>StepMania\arch\MovieTexture</Filter>
     </ClInclude>
     <ClInclude Include="arch\MovieTexture\MovieTexture_FFMpeg.h">
+      <Filter>StepMania\arch\MovieTexture</Filter>
+    </ClInclude>
+    <ClInclude Include="arch\MovieTexture\MovieTexture_FFMpegModern.h">
       <Filter>StepMania\arch\MovieTexture</Filter>
     </ClInclude>
     <ClInclude Include="arch\MovieTexture\MovieTexture_Null.h">

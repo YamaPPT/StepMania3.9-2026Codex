@@ -148,9 +148,7 @@ BGAnimation *Background::CreateSongBGA( CString sBGName ) const
 	{
 		pTempBGA = new BGAnimation;
 		const CString sExt = GetExtension( asFiles[0]) ;
-		if( sExt.CompareNoCase("avi")==0 ||
-			sExt.CompareNoCase("mpg")==0 ||
-			sExt.CompareNoCase("mpeg")==0 )
+		if( IsMovieExtension(sExt) )
 			pTempBGA->LoadFromMovie( asFiles[0] );
 		else
 			pTempBGA->LoadFromStaticGraphic( asFiles[0] );
@@ -215,15 +213,11 @@ CString Background::CreateRandomBGA()
 		break;
 
 	case PrefsManager::BGMODE_MOVIEVIS:
-		GetDirListing( VISUALIZATIONS_DIR + "*.avi", arrayPaths, false, true );
-		GetDirListing( VISUALIZATIONS_DIR + "*.mpg", arrayPaths, false, true );
-		GetDirListing( VISUALIZATIONS_DIR + "*.mpeg", arrayPaths, false, true );
+		GetDirListingMovieFiles( VISUALIZATIONS_DIR, arrayPaths, true );
 		break;
 
 	case PrefsManager::BGMODE_RANDOMMOVIES:
-		GetDirListing( RANDOMMOVIES_DIR + "*.avi", arrayPaths, false, true );
-		GetDirListing( RANDOMMOVIES_DIR + "*.mpg", arrayPaths, false, true );
-		GetDirListing( RANDOMMOVIES_DIR + "*.mpeg", arrayPaths, false, true );
+		GetDirListingMovieFiles( RANDOMMOVIES_DIR, arrayPaths, true );
 		break;
 	}
 
@@ -364,9 +358,7 @@ void Background::LoadFromSong( const Song* pSong )
 					//========close video======
 					CString sExt = GetExtension(change.m_sBGName);
 					// LOG->Info("sExt %s %s", change.m_sBGName.c_str(), sExt.c_str());
-					if( sExt.CompareNoCase("avi")==0 ||
-						sExt.CompareNoCase("mpg")==0 ||
-						sExt.CompareNoCase("mpeg")==0 || 
+					if( IsMovieExtension(sExt) ||
 					 sExt.CompareNoCase("")==0) //for animation
 					{
 						continue;

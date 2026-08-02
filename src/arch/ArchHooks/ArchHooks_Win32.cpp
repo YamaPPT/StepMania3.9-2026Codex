@@ -187,6 +187,9 @@ void ArchHooks_Win32::SetTime( tm newtime )
 
 static bool g_bTimerInitialized;
 static DWORD g_iStartTime;
+static LARGE_INTEGER g_iPerformanceStart;
+static LARGE_INTEGER g_iPerformanceFrequency;
+static bool g_bPerformanceTimerAvailable;
 
 static void InitTimer()
 {
@@ -196,6 +199,8 @@ static void InitTimer()
 
 	timeBeginPeriod( 1 );
 	g_iStartTime = timeGetTime();
+	g_bPerformanceTimerAvailable = QueryPerformanceFrequency( &g_iPerformanceFrequency ) != 0 &&
+		g_iPerformanceFrequency.QuadPart > 0 && QueryPerformanceCounter( &g_iPerformanceStart ) != 0;
 }
 
 int64_t ArchHooks::GetMicrosecondsSinceStart( bool bAccurate )
@@ -203,7 +208,22 @@ int64_t ArchHooks::GetMicrosecondsSinceStart( bool bAccurate )
 	if( !g_bTimerInitialized )
 		InitTimer();
 
-	int64_t ret = (timeGetTime() - g_iStartTime) * int64_t(1000);
+	int64_t ret;
+	if( g_bPerformanceTimerAvailable )
+	{
+		LARGE_INTEGER now;
+		QueryPerformanceCounter( &now );
+		const int64_t ticks = now.QuadPart - g_iPerformanceStart.QuadPart;
+		const int64_t frequency = g_iPerformanceFrequency.QuadPart;
+		/* Split the calculation so long-running sessions cannot overflow when
+		 * converting performance-counter ticks to microseconds. */
+		ret = (ticks / frequency) * int64_t(1000000) +
+			((ticks % frequency) * int64_t(1000000)) / frequency;
+	}
+	else
+	{
+		ret = (timeGetTime() - g_iStartTime) * int64_t(1000);
+	}
 	if( bAccurate )
 	{
 		ret = FixupTimeIfLooped( ret );
