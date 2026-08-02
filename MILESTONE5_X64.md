@@ -83,7 +83,7 @@ The next gate is reproducible dual-architecture solution builds and release pack
 ## Dual-architecture release layout
 
 - `Build-Release.cmd` launches `Build-Release.ps1` without requiring a permanent PowerShell execution-policy change, then builds `Release|x86` and `Release|x64` from the solution.
-- All x64 source-built dependencies are represented in `SM-YHANIKI.sln` and run only for the x64 configuration.
+- All x64 source-built dependencies are represented in `StepMania3.9-2026Codex.sln` and run only for the x64 configuration.
 - The script validates PE machine values for both executables and every required FFmpeg DLL before deployment.
 - Win32 is deployed to `StepMania/Program`; x64 is deployed to `StepMania/Program-x64`.
 - Both executables share the same game content and configuration root without sharing architecture-specific DLL directories.

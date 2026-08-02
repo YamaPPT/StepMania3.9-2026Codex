@@ -78,12 +78,12 @@ void BuildPresence( CString& sDetails, CString& sState )
 	else if( ScreenContains("Options") || ScreenContains("MapControllers") )
 	{
 		sDetails = "Changing settings";
-		sState = "StepMania 3.9";
+		sState = "StepMania3.9(2026Codex\xE7\x89\x88) v0.1";
 	}
 	else
 	{
 		sDetails = "In the menus";
-		sState = "StepMania 3.9";
+		sState = "StepMania3.9(2026Codex\xE7\x89\x88) v0.1";
 	}
 }
 

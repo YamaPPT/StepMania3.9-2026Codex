@@ -1,8 +1,5 @@
-// Don't forget to also change ProductInfo.inc!
-
-#define PRODUCT_NAME "StepMania"
-//#define PRODUCT_VER "3.9 random build"
-#define PRODUCT_VER "3.9"
+#define PRODUCT_NAME "StepMania3.9(2026Codex\xE7\x89\x88)"
+#define PRODUCT_VER "0.1"
 #define PRODUCT_NAME_VER PRODUCT_NAME " " PRODUCT_VER
 
 /*
@@ -29,4 +26,3 @@
  * OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
  * PERFORMANCE OF THIS SOFTWARE.
  */
-

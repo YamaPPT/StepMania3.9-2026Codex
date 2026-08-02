@@ -1,4 +1,4 @@
-# Building StepMania 3.9 (YHANIKI)
+# Building StepMania3.9(2026Codex版) 0.1
 
 ## Supported build environment
 
@@ -12,7 +12,7 @@ The project intentionally uses C++14 and produces independent Win32 and x64 exec
 
 ## Build from Visual Studio
 
-Open `src/SM-YHANIKI.sln`, select either `Release|x86` or `Release|x64`, then choose **Build Solution**. All source-built x64 dependencies are included in the solution and are built only by the x64 configuration.
+Open `src/StepMania3.9-2026Codex.sln`, select either `Release|x86` or `Release|x64`, then choose **Build Solution**. All source-built x64 dependencies are included in the solution and are built only by the x64 configuration.
 
 ## Build from the command line
 
@@ -48,4 +48,4 @@ The required legacy dependencies are stored in `ThirdParty` so a separate Direct
 
 ## Runtime assets
 
-A successful compile does not provide a complete playable installation. The compatible YHANIKI `Data`, `Themes`, `NoteSkins`, and other runtime asset directories must exist under `StepMania`, beside the `Program` and `Program-x64` directories. The original README notes that the stock StepMania 3.9 asset pack is not compatible with this fork.
+A successful compile does not provide a complete playable installation. The compatible 2026 Codex edition `Data`, `Themes`, `NoteSkins`, and other runtime asset directories must exist under `StepMania`, beside the `Program` and `Program-x64` directories. The original StepMania 3.9 asset pack may not be compatible with this fork.

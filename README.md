@@ -1,136 +1,106 @@
-# StepMania 3.9 永和金城武版(YHANIKI)
-  + fork from [stepmania](https://github.com/stepmania/stepmania)
-    - [tag v390release](https://github.com/stepmania/stepmania/releases/tag/v390release)
-  + 部分功能沿用ddrtime編輯器版本StepMania
-    - [STEPMANIA 3.9 編輯器我流版](https://forum.gamer.com.tw/C.php?bsn=16862&snA=1184)
+# StepMania3.9(2026Codex版)
 
-<!-- TOC -->
+目前版本：**0.1**
 
-- [StepMania 3.9 永和金城武版(YHANIKI)](#stepmania-39-%e6%b0%b8%e5%92%8c%e9%87%91%e5%9f%8e%e6%ad%a6%e7%89%88yhaniki)
-  - [VS-2019 Migration Notes](#vs-2019-migration-notes)
-  - [一般模式](#%e4%b8%80%e8%88%ac%e6%a8%a1%e5%bc%8f)
-  - [作譜模式](#%e4%bd%9c%e8%ad%9c%e6%a8%a1%e5%bc%8f)
-  - [連線模式](#%e9%80%a3%e7%b7%9a%e6%a8%a1%e5%bc%8f)
-  - [其他](#%e5%85%b6%e4%bb%96)
-  - [TODO](#todo)
-  - [偉大貢獻者](#%e5%81%89%e5%a4%a7%e8%b2%a2%e7%8d%bb%e8%80%85)
+平台：**Windows 10 / 11**
 
-<!-- /TOC -->
- 
-## VS-2019 Migration Notes
-  ```
-    + In order to support modern libraries, we've moved to VS2019 with MSVC140.
-        VS2005/2008 will not work now.
-    + To ease maintenance, this version of YHANIKI targets only modern windows OSs.
-    + A bunch of compiler warnings have been ignored to reduce the workload of this migration.
-        They should be dealt with after the ongoing refactoring is completed.
-    + LibLua and SDL have been rebuilt with MSVC140 and are included in this repository (in folder ThirdParty_rebuild).
-    + Using C++14 now. Currently there are some problems with C++17.
-    + Old assets pack won't work with this source. Please contact devs for updated assets pack.
-  ```
- 
-## 一般模式
-  | 快速鍵     | 功能                 |
-  | -----     | -----                |
-  | F4        | 更新指定歌曲          |
-  | F5        | 快速重讀歌曲          |
-  | Ctrl + F5 | 指定資料夾快速重讀歌曲 |
- 
-  + note流速不因歌曲倍速改變
-  + 結算成績畫面顯示歌曲倍速
-  + 修正使用AUTOPLAY或譜面無note會崩潰的問題
-  + hold結尾改為TNS_MARVELOUS(白光)
-  + 影片速度根據歌曲倍速改變
-  + combo數字圖層上移
-  + 遊戲大廳Note數改為顯示總按鍵數(原本為Tap + Hold)
-  + 使用Shift+f8顯示AutoPlayCPU、結算分數時為0分
-  + 修改NoteSkin:note/note(RV)長條發光模式
+架構：**Win32 (x86) / x64**
 
-## 作譜模式
-  + ddrtime
-    - BPM與STOP顯示最小可到小數點第三位 
-    - 右上方BEAT與時間顯示可到小數點第六位(特殊用) 
-    - 箭頭間距拉伸變更成以0.5倍為單位，範圍可到0.25x~8x 
-      + 若想整數拉伸可用ctrl+pageup與ctrl+pagedown鍵控制 
-    - STOP停拍可以變負數 
-    - N鍵轉換負數功能
-      + N鍵:建立一個BPM標籤 
-      + CTRL+N:轉換BPM為負數
-      + ALT+N:轉換STOP為負數 
-    - 支援192nd箭頭編輯 
-    - 增加直接編輯BPM與STOP功能 
-    - 可追朔以前的備份  
-      + 編輯的歌曲資料夾會多個FileBackup資料夾，並以時間戳記為檔案名稱 
-    - 自動儲存
-      + 可以選擇要儲存的時間間隔或關閉，預設自動儲存時間是5分鐘  
-    - Reverse逆流編輯環境下可直覺操作  
-    - Reverse逆流編輯直覺操作性可在Preferences下的Reverse Control Intuitive更改  
-    - 增加DisplayBPM編輯，可在Edit Song Info下找到
-  + 另外增加
-    - 修正影片預覽撥放位置
-    - 修正變速結尾bpm錯誤
-    - 修正變速長條截斷問題
-    - 修正開啟PlayerOptions, SongOptions 譜面還原問題(SONGMAN->Cleanup(); ignore)
-    - 修正多段變速bpm計算錯誤問題
-    - 修正多難度停拍位置
-    - 測試前緩衝調整選項(Preferences->play mode beats buffer)
-    - Preferences加入背景影片亮度調整功能(Screen Filter)
-    - Preferences加入預設Reverse功能(Default Scroll Reverse)
-    - 使用玩家預設NoteSkin(針對使用note(RV)玩家)
-    - 測試譜面時顯示歌詞、判定與連擊數
-    - 修正部分情況使用長條結尾當作假鍵(3號鍵)時閃退問題
-    - 修正add/edit bg change檔案名稱過長顯示跑版問題
+所有程式碼皆由Codex產生(模型:GPT-5.6 Sol)。
+這是以 StepMania 3.9 為基礎進行現代化與相容性改善的社群版本。目標是保留 StepMania 3.9 的操作與主題相容性，同時改善現代影片、音訊、輸入、畫面流暢度、64 位支援與 Unicode 檔名。
 
-## 連線模式
+## 版本 0.1 更改內容
 
-  | 快速鍵     | 功能             |
-  | -----     | -----            |
-  | F1        | 重讀connect資料夾 |
-  | F4        | 跳到當前選擇歌曲   |
-  | F5        | 快速重讀歌曲      |
-  | F8        | 開關玩家狀態列    |
-  | 同時按左右 | 切換一般模式選歌  |
-  
-  | 指令                      | 功能                                                  |
-  | -----                    | -----                                                 |
-  | /host {玩家名稱或玩家編號} | 更換房主                                               |
-  | /share [玩家編號]         | 傳送歌曲(過濾影片) 若不加玩家編號則傳送檔案給所有缺檔案玩家 |
-  | /sharefull [玩家編號]     | 傳送歌曲(包含影片) 若不加玩家編號則傳送檔案給所有缺檔案玩家 |
-  
-  + 缺歌檔案傳送功能(/share /sharefull)
-  + 修正CyberiaStyle 6連線模式無法顯示玩家名稱問題
-  + 修正歌包跳回ALL GROUPS問題
-  + 修正歌曲難度排序問題
-  + 結算成績畫面傳送玩家百分比
-  + 結算成績畫面傳送玩家血量graph
-  + 遊戲強制變更為不關門模式
-  + StandAloneServer(獨立執行伺服器)
-  + 確認所有玩家連線譜面相同(判斷譜面按鍵數)
-  + 大廳顯示玩家狀態(按F8開關)
-  + 不是置中的玩家，遊戲中成績列表會顯示在上方
-  + 大廳播放完整歌曲
+### 1：現代影片播放與 Discord Rich Presence
 
-## 其他
-   + 修正options玩家變更名稱錯誤問題
-   + options選預設charater(options->background options->danceing characters->static)
-   + 增加使用右邊數字鍵輸入數字功能
-   + options語言ini紀錄儲存
-   + 修正ScreenDemonstration無歌曲崩潰問題
+- 導入 FFmpeg 7.1 現代影片後端。
+- 完成影片開檔、解碼、像素轉換、seek 與時間同步。
+- 擴充 MP4、WebM、MKV 等現代容器辨識與播放。
+- 已實機驗證 MP4 與 AV1 影片播放。
+- Win32 保留舊版 AVI/MPEG 播放路徑作為相容回退。
+- 修正紫色畫面、Gameplay 崩潰及影片貼圖格式問題。
+- 加入 Discord Rich Presence，可顯示選歌、選單、遊玩中歌曲、難度與結算狀態。
+- Discord 連線後的經過時間以單次遊戲階段計算，切換選單或歌曲不會重置。
 
-## TODO
-  + 增加hold結尾判定模式
-  + 打擊軌道背板
-  + 遊戲輸入中文
-  + 連線模式 大廳顯示歌曲背景
-  + 連線模式 玩家聊天時顯示編號
-  
-## 偉大貢獻者
-  + MKLUO
-  + 151
-  + sky
-  + Ameto
-  + HM
-  + Mochi
-  + Zelda-YEH
-  + Xiuer
-  
+###  2：輸入、判定與時間同步
+
+- 健檢並改善 DirectInput 輸入時間戳。
+- 加入視窗焦點變化與輸入時序診斷。
+- 改善音符移動、音訊時間與遊戲時鐘之間的同步。
+- 加入低負擔 frame-time 與 skip 診斷記錄。
+- 原有精準度判定等級 1～8 及 JUSTICE 保留，未改變譜面判定視窗設計。
+- 已實際遊玩驗證輸入與判定時序正常。
+
+###  3：現代音訊與裝置穩定性
+
+- 加入 WASAPI 音訊後端。
+- 改善音訊裝置初始化、中斷與恢復處理。
+- 改善遊戲執行中切換 Windows 輸出裝置的安全性。
+- 加入音訊校正畫面與相關主題預設字串。
+- 新版主題可顯示新選項；舊版主題缺少對應 metrics 時會使用程式預設值，不再因缺少字串而崩潰。
+- 已實機驗證 MP3、Ogg/Vorbis 播放及選歌畫面切換輸出裝置。
+
+###  4：OpenGL 與 Frame Pacing
+
+- 建立 OpenGL、螢幕更新率、VSync 與 frame pacing 診斷紀錄。
+- 改善無 VSync 時的 frame limiter 與幀時間穩定性。
+- 預設無 VSync 幀率上限為 240 FPS，並提供 Unlimited 與 480 FPS 選項。
+- VSync 仍可由使用者開啟或關閉。
+- 改善 OpenGL 呈現等待與遊戲更新節奏，降低音符移動的微卡頓。
+- `LogSkips=1` 時可記錄實際更新率、frame-time jitter、OpenGL presentation time、視窗焦點與 limiter 狀態。
+- 已以 240 FPS 完成選歌、Gameplay、影片、輸入與貼圖回歸測試。
+
+###  5：Win32 / x64 雙架構
+
+- 保留 Win32 版，並建立獨立 x64 版本。
+- 完成 SDL 1.2.6、Lua 5.0、libmad、libresample、Ogg/Vorbis 與 JPEG 的 x64 建置。
+- 使用 Windows SDK 取代 x64 不相容的舊式 DDK 連結庫。
+- Win32 與 x64 各自使用正確架構的 FFmpeg DLL，不共用二進位檔。
+- 新增雙架構建置、PE 架構檢查與自動部署腳本。
+- 兩個執行檔共用歌曲、主題、譜面與設定資料。
+- 已在 x64 實機驗證選歌、Gameplay、MP3、Ogg、MP4 與 AV1。
+
+###  6：Unicode 與日文路徑
+
+- Windows 檔案系統邊界改用 UTF-16 API。
+- 支援含日文、中文與其他 Unicode 字元的歌曲資料夾與檔名。
+- 使用 `FindFirstFileW` / `FindNextFileW` 列舉檔案，並使用 Unicode 路徑開啟檔案。
+- 修正載入視窗日文歌名的亂碼。
+- 加入依執行檔位置自動校正工作目錄，可直接雙擊 `Program` 或 `Program-x64` 內的執行檔。
+- 已實機驗證日文歌曲資料夾可讀取、播放並正常顯示遊戲內文字。
+
+## 執行遊戲
+
+| 架構 | 執行檔 | 適用情況 |
+| --- | --- | --- |
+| Win32 | `StepMania/Program/StepMania.exe` | 需要舊式 AVI/MPEG 後端或 32 位相容性 |
+| x64 | `StepMania/Program-x64/StepMania64.exe` | 建議現代 64 位 Windows 使用 |
+
+兩個版本共用 `StepMania` 目錄內的 `Songs`、`Themes`、`NoteSkins`、`Data` 與設定檔，但各自的 EXE 與 DLL 必須保持在獨立資料夾中。
+
+## 建置
+
+支援 Visual Studio 2022、MSVC v143 與 Windows 10/11 SDK。
+
+- Visual Studio 方案：`src/StepMania3.9-2026Codex.sln`
+- 雙架構自動建置：`Build-Release.cmd`
+- 詳細說明：[`BUILDING.md`](BUILDING.md)
+
+## 相容性說明
+
+- 建議新安裝使用 x64；需要舊式影片回退時可選擇 Win32。
+- 舊主題不需要補上新增選項的 metrics，缺少時會使用預設值。
+- 本版保留 StepMania 3.9 譜面與主題架構，但大量修改過的舊社群素材仍應實際測試。
+- 發行時請連同對應架構目錄中的 DLL 一併複製，不可只替換 EXE。
+
+## 已知技術基礎
+
+- 圖形：OpenGL 與 SDL 1.2.6
+- 輸入：DirectInput 8
+- 音訊：WASAPI 及舊版相容路徑
+- 現代影片：FFmpeg 7.1
+- Discord：內建 archived Discord RPC source
+
+## 授權
+
+StepMania 與各第三方元件仍分別適用其原有授權條款，請參閱專案與第三方目錄內的授權檔案。

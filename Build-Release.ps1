@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$solution = Join-Path $repoRoot 'src\SM-YHANIKI.sln'
+$solution = Join-Path $repoRoot 'src\StepMania3.9-2026Codex.sln'
 $msbuild = 'C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe'
 
 if (-not (Test-Path -LiteralPath $msbuild)) {
