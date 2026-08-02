@@ -184,7 +184,12 @@ typedef mad_fixed_t mad_sample_t;
 
 # elif defined(FPM_INTEL)
 
-#  if defined(_MSC_VER)
+#  if defined(_MSC_VER) && defined(_WIN64)
+#   define mad_f_mul(x, y)  \
+    ((mad_fixed_t) (((mad_fixed64_t) (x) * (y)) >> MAD_F_SCALEBITS))
+#   define mad_f_scale64
+#   define MAD_F_SCALEBITS MAD_F_FRACBITS
+#  elif defined(_MSC_VER)
 #   pragma warning(push)
 #   pragma warning(disable: 4035)  /* no return value */
 static __forceinline

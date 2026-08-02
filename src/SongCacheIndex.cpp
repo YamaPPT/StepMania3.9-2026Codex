@@ -41,7 +41,7 @@ SongCacheIndex::~SongCacheIndex()
 
 static void EmptyDir( CString dir )
 {
-	ASSERT(dir[dir.size()-1] == '/');
+	ASSERT(dir[static_cast<int>(dir.size()-1)] == '/');
 
 	CStringArray asCacheFileNames;
 	GetDirListing( dir, asCacheFileNames );

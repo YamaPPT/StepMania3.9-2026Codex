@@ -21,6 +21,7 @@
 #define __STDC__ 0
 
 #include <direct.h> /* has stuff that should be in unistd.h */
+#include <stdlib.h> /* _byteswap_ushort, _byteswap_ulong */
 #include <wchar.h> /* needs to be included before our fixes below */
 
 #define lstat stat
@@ -103,6 +104,9 @@ typedef unsigned __int64 uint64_t;
 
 inline uint32_t ArchSwap32( uint32_t n )
 {
+#if defined(_WIN64)
+	return _byteswap_ulong( n );
+#else
 	__asm
 	{
 		mov eax, n
@@ -112,10 +116,16 @@ inline uint32_t ArchSwap32( uint32_t n )
 		mov n, eax
 	};
 	return n;
+#endif
 }
 
 inline uint32_t ArchSwap24( uint32_t n )
 {
+#if defined(_WIN64)
+	return ((n & 0x000000ffU) << 16) |
+	       ( n & 0x0000ff00U)        |
+	       ((n & 0x00ff0000U) >> 16);
+#else
 	__asm
 	{
 		mov eax, n
@@ -126,10 +136,14 @@ inline uint32_t ArchSwap24( uint32_t n )
 		mov n, eax
 	};
 	return n;
+#endif
 }
 
 inline uint16_t ArchSwap16( uint16_t n )
 {
+#if defined(_WIN64)
+	return _byteswap_ushort( n );
+#else
 	__asm
 	{
 		mov ax, n
@@ -137,6 +151,7 @@ inline uint16_t ArchSwap16( uint16_t n )
 		mov n, ax
 	};
 	return n;
+#endif
 }
 
 #endif

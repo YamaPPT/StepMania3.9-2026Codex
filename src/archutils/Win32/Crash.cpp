@@ -84,7 +84,7 @@ struct VDDebugInfoContext
 
 static VDDebugInfoContext g_debugInfo;
 
-BOOL APIENTRY CrashDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
+INT_PTR CALLBACK CrashDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
 
 
 ///////////////////////////////////////////////////////////////////////////
@@ -189,7 +189,11 @@ long __stdcall CrashHandler(EXCEPTION_POINTERS *pExc)
 	case EXCEPTION_FLT_OVERFLOW:
 	case EXCEPTION_FLT_UNDERFLOW:
 	case EXCEPTION_FLT_INEXACT_RESULT:
+#if defined(_WIN64)
+		pExc->ContextRecord->FltSave.ControlWord |= 0x3F;
+#else
 		pExc->ContextRecord->FloatSave.ControlWord |= 0x3F;
+#endif
 		return EXCEPTION_CONTINUE_EXECUTION;
 	}
 
@@ -575,7 +579,11 @@ long VDDebugInfoLookupRVA(VDDebugInfoContext *pctx, unsigned rva, char *buf, int
 
 ///////////////////////////////////////////////////////////////////////////
 #include "archutils/Win32/ddk/dbghelp.h"
+#if defined(_WIN64)
+#pragma comment(lib, "dbghelp.lib")
+#else
 #pragma comment(lib, "../src/archutils/Win32/ddk/dbghelp.lib")
+#endif
 
 static bool InitDbghelp()
 {
@@ -635,7 +643,7 @@ static const char *Demangle( const char *buf )
 	return obuf;
 }
 
-static bool PointsToValidCall( unsigned long ptr )
+static bool PointsToValidCall( uintptr_t ptr )
 {
 	char buf[7];
 	int len = 7;
@@ -653,6 +661,9 @@ void do_backtrace( const void **buf, size_t size,
 {
 	// Retrieve stack pointers.
 	const char *pStackBase;
+#if defined(_WIN64)
+	pStackBase = NULL; // The walk is bounded by the caller-provided output size.
+#else
 	{
 		LDT_ENTRY sel;
 		if( !GetThreadSelectorEntry( hThread, pContext->SegFs, &sel ) )
@@ -665,11 +676,18 @@ void do_backtrace( const void **buf, size_t size,
 		const NT_TIB *pTib = tib->Self;
 		pStackBase = (char *)pTib->StackBase;
 	}
+#endif
 
 	// Walk up the stack.
+#if defined(_WIN64)
+	const char *lpAddr = (const char *)(uintptr_t)pContext->Rsp;
+	const void *data = (void *)(uintptr_t)pContext->Rip;
+	const size_t stackSlotSize = sizeof(uintptr_t);
+#else
 	const char *lpAddr = (const char *)pContext->Esp;
-
 	const void *data = (void *) pContext->Eip;
+	const size_t stackSlotSize = 4;
+#endif
 	size_t i = 0;
 	do {
 		if( i+1 >= size )
@@ -687,18 +705,24 @@ void do_backtrace( const void **buf, size_t size,
 			if (!IsExecutableProtection(meminfo.Protect) || meminfo.State!=MEM_COMMIT)
 				fValid = false;
 
-			if ( data != (void *) pContext->Eip && !PointsToValidCall((unsigned long)data) )
+			const void *instructionPointer = (void *)(uintptr_t)
+#if defined(_WIN64)
+				pContext->Rip;
+#else
+				pContext->Eip;
+#endif
+			if ( data != instructionPointer && !PointsToValidCall((uintptr_t)data) )
 				fValid = false;
 		}
 
 		if( fValid )
 			buf[i++] = data;
 
-		if (lpAddr >= pStackBase)
+		if (pStackBase != NULL && lpAddr >= pStackBase)
 			break;
 
-		lpAddr += 4;
-	} while( ReadProcessMemory(hProcess, lpAddr-4, &data, 4, NULL));
+		lpAddr += stackSlotSize;
+	} while( ReadProcessMemory(hProcess, lpAddr-stackSlotSize, &data, stackSlotSize, NULL));
 
 	buf[i++] = NULL;
 }
@@ -862,7 +886,7 @@ void ViewWithNotepad(const char *str)
 	);
 }
 
-BOOL APIENTRY CrashDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK CrashDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	static bool s_bHaveCallstack;
 
@@ -944,10 +968,14 @@ BOOL APIENTRY CrashDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam)
 void NORETURN debug_crash()
 {
 	__try {
+#if defined(_WIN64)
+		RaiseException( EXCEPTION_ACCESS_VIOLATION, 0, 0, NULL );
+#else
 		__asm xor ebx,ebx
 		__asm mov eax,dword ptr [ebx]
 //		__asm mov dword ptr [ebx],eax
 //		__asm lock add dword ptr cs:[00000000h], 12345678h
+#endif
 	} __except(CrashHandler((EXCEPTION_POINTERS*)_exception_info())) {
 	}
 }
@@ -1049,4 +1077,3 @@ void ForceCrashHandler( const char *reason )
  * OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
  * PERFORMANCE OF THIS SOFTWARE.
  */
-

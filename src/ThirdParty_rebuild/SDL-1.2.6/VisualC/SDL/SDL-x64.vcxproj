@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7F5C14AC-824D-44AB-9FE8-F454BFE99456}</ProjectGuid>
+    <RootNamespace>SDL</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>..\..\lib\x64\</OutDir>
+    <IntDir>Release\x64\core\</IntDir>
+    <TargetName>SDL</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <AdditionalIncludeDirectories>..\..\src;..\..\src\audio;..\..\src\video;..\..\src\video\wincommon;..\..\src\video\windx5;..\..\src\events;..\..\src\joystick;..\..\src\cdrom;..\..\src\thread;..\..\src\thread\win32;..\..\src\timer;..\..\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_WIN64;NDEBUG;_WINDOWS;DISABLE_JOYSTICK;ENABLE_WINDIB;_WIN32_WINNT=0x0601;_CRT_SECURE_NO_WARNINGS;WINDOWS_IGNORE_PACKING_MISMATCH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Lib><OutputFile>$(OutDir)SDL.lib</OutputFile></Lib>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\SDL.c" />
+    <ClCompile Include="..\..\src\Events\SDL_active.c" />
+    <ClCompile Include="..\..\src\Audio\SDL_audio.c" />
+    <ClCompile Include="..\..\src\Audio\SDL_audiocvt.c" />
+    <ClCompile Include="..\..\src\Audio\SDL_audiomem.c" />
+    <ClCompile Include="..\..\src\Video\SDL_blit.c" />
+    <ClCompile Include="..\..\src\Video\SDL_blit_0.c" />
+    <ClCompile Include="..\..\src\Video\SDL_blit_1.c" />
+    <ClCompile Include="..\..\src\Video\SDL_blit_A.c" />
+    <ClCompile Include="..\..\src\Video\SDL_blit_N.c" />
+    <ClCompile Include="..\..\src\Video\SDL_bmp.c" />
+    <ClCompile Include="..\..\src\Cdrom\SDL_cdrom.c" />
+    <ClCompile Include="..\..\src\Video\SDL_cursor.c" />
+    <ClCompile Include="..\..\src\audio\windib\SDL_dibaudio.c" />
+    <ClCompile Include="..\..\src\Video\Windib\SDL_dibevents.c" />
+    <ClCompile Include="..\..\src\Video\Windib\SDL_dibvideo.c" />
+    <ClCompile Include="..\..\src\Endian\SDL_endian.c" />
+    <ClCompile Include="..\..\src\SDL_error.c" />
+    <ClCompile Include="..\..\src\Events\SDL_events.c" />
+    <ClCompile Include="..\..\src\Events\SDL_expose.c" />
+    <ClCompile Include="..\..\src\SDL_fatal.c" />
+    <ClCompile Include="..\..\src\video\SDL_gamma.c" />
+    <ClCompile Include="..\..\src\joystick\SDL_joystick.c" />
+    <ClCompile Include="..\..\src\Events\SDL_keyboard.c" />
+    <ClCompile Include="..\..\src\SDL_loadso.c" />
+    <ClCompile Include="..\..\src\Audio\SDL_mixer.c" />
+    <ClCompile Include="..\..\src\joystick\win32\SDL_mmjoystick.c" />
+    <ClCompile Include="..\..\src\Events\SDL_mouse.c" />
+    <ClCompile Include="..\..\src\Video\SDL_pixels.c" />
+    <ClCompile Include="..\..\src\Events\SDL_quit.c" />
+    <ClCompile Include="..\..\src\events\SDL_resize.c" />
+    <ClCompile Include="..\..\src\Video\SDL_RLEaccel.c" />
+    <ClCompile Include="..\..\src\File\SDL_rwops.c" />
+    <ClCompile Include="..\..\src\video\SDL_stretch.c" />
+    <ClCompile Include="..\..\src\Video\SDL_surface.c" />
+    <ClCompile Include="..\..\src\Cdrom\Win32\SDL_syscdrom.c" />
+    <ClCompile Include="..\..\src\thread\generic\SDL_syscond.c" />
+    <ClCompile Include="..\..\src\Video\wincommon\SDL_sysevents.c" />
+    <ClCompile Include="..\..\src\Video\wincommon\SDL_sysmouse.c" />
+    <ClCompile Include="..\..\src\thread\win32\SDL_sysmutex.c" />
+    <ClCompile Include="..\..\src\thread\win32\SDL_syssem.c" />
+    <ClCompile Include="..\..\src\Thread\Win32\SDL_systhread.c" />
+    <ClCompile Include="..\..\src\timer\win32\SDL_systimer.c" />
+    <ClCompile Include="..\..\src\Video\wincommon\SDL_syswm.c" />
+    <ClCompile Include="..\..\src\Thread\SDL_thread.c" />
+    <ClCompile Include="..\..\src\timer\SDL_timer.c" />
+    <ClCompile Include="..\..\src\Video\SDL_video.c" />
+    <ClCompile Include="..\..\src\Audio\SDL_wave.c" />
+    <ClCompile Include="..\..\src\video\wincommon\SDL_wingl.c" />
+    <ClCompile Include="..\..\src\video\SDL_yuv.c" />
+    <ClCompile Include="..\..\src\video\SDL_yuv_sw.c" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>

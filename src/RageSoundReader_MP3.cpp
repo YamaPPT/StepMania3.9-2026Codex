@@ -17,7 +17,11 @@
 #pragma comment(lib, "../ThirdParty/mad-0.15.1b/xboxmad/Release/xboxmad.lib")
 #endif
 #else
+#if defined(_WIN64)
+#pragma comment(lib, "../ThirdParty/mad-0.15.1b/msvc++/Release/x64/libmad.lib")
+#else
 #pragma comment(lib, "../ThirdParty/mad-0.15.1b/msvc++/Release/libmad.lib")
+#endif
 #endif
 #else
 #include <mad.h>
@@ -1155,4 +1159,3 @@ fail:
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-

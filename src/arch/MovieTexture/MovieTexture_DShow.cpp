@@ -259,7 +259,8 @@ void MovieTexture_DShow::Update(float fDeltaTime)
 		CComPtr<IMediaEvent>    pME;
 		m_pGB.QueryInterface(&pME);
 
-		long lEventCode, lParam1, lParam2;
+		long lEventCode;
+		LONG_PTR lParam1, lParam2;
 		pME->GetEvent( &lEventCode, &lParam1, &lParam2, 0 );
 		if( lEventCode == EC_COMPLETE )
 			SetPosition(0);

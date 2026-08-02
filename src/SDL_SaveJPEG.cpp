@@ -19,7 +19,11 @@ namespace jpeg
 #ifdef _XBOX
 	// FIXME
 #elif defined _WINDOWS
+#if defined(_WIN64)
+#pragma comment(lib, "../ThirdParty/x64-source/jpeg-6b/Release/x64/jpeg.lib")
+#else
 #pragma comment(lib, "../ThirdParty/libjpeg/jpeg.lib")
+#endif
 #endif
 
 

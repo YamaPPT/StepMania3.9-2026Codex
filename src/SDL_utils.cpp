@@ -22,7 +22,9 @@
 	#pragma comment(lib, "SDLx-0.02/SDLx.lib")
 	#endif
 #elif defined _WINDOWS
-	#ifdef DEBUG
+	#if defined(_WIN64)
+	#pragma comment(lib, "./ThirdParty_rebuild/SDL-1.2.6/lib/x64/SDL.lib")
+	#elif defined(DEBUG)
 	#pragma comment(lib, "./ThirdParty_rebuild/SDL-1.2.6/lib/SDLd.lib")
 	#else
 	#pragma comment(lib, "./ThirdParty_rebuild/SDL-1.2.6/lib/SDL.lib")

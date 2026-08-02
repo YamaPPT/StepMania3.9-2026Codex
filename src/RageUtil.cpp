@@ -159,7 +159,7 @@ CString Commify( int iNum )
 	CString sReturn;
 	for( unsigned i=0; i<sNum.length(); i++ )
 	{
-		char cDigit = sNum[sNum.length()-1-i];
+		char cDigit = sNum[static_cast<int>(sNum.length()-1-i)];
 		if( i!=0 && i%3 == 0 )
 			sReturn = ',' + sReturn;
 		sReturn = cDigit + sReturn;
@@ -575,7 +575,7 @@ void TrimRight(CString &str, const char *s)
 
 void StripCrnl(CString &s)
 {
-	while( s.size() && (s[s.size()-1] == '\r' || s[s.size()-1] == '\n') )
+	while( s.size() && (s[static_cast<int>(s.size()-1)] == '\r' || s[static_cast<int>(s.size()-1)] == '\n') )
 		s.erase(s.size()-1);
 }
 

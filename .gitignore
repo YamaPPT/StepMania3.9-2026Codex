@@ -11,8 +11,15 @@ Debug/
 NoteSkins/
 Packages/
 Program/
+Program-x64/
+ThirdParty/x64-source/*.zip
+ThirdParty/x64-source/*.tar.gz
+ThirdParty/x64-source/**/Release/x64/
+ThirdParty/ffmpeg-modern-x64.zip
+ThirdParty/ffmpeg-modern-x64-package/
 RandomMovies/
 Release/
+Release-x64/
 Songs/
 Themes/
 Utils/
@@ -27,6 +34,14 @@ src/crypto51/d2utmpwOSSWZ
 crashinfo.txt
 BlueSocket/**
 Screenshots/
+ThirdParty/mad-0.15.1b/msvc++/Release/x64/
+ThirdParty/libresample/win/x64/
+src/ThirdParty_rebuild/SDL-1.2.6/lib/x64/
+src/ThirdParty_rebuild/SDL-1.2.6/VisualC/SDKmain_mkluo/Release/x64/
+src/ThirdParty_rebuild/SDL-1.2.6/VisualC/SDL/Release/x64/
+src/ThirdParty_rebuild/lua-5.0/bin/x64/
+src/ThirdParty_rebuild/lua-5.0/lib/x64/
+src/ThirdParty_rebuild/lua-5.0/obj/x64/
 
 # Keep only the FFmpeg runtime DLLs and SDK headers used by the project.
 ThirdParty/ffmpeg-modern/doc/

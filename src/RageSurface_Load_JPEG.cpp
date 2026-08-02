@@ -16,9 +16,20 @@
 /* work around namespace bugs in win32/libjpeg: */
 #define XMD_H
 #undef FAR
+#if defined(_WIN64)
+extern "C" {
+#include "../ThirdParty/x64-source/jpeg-6b/jpeglib.h"
+#include "../ThirdParty/x64-source/jpeg-6b/jerror.h"
+}
+#else
 #include "libjpeg/jpeglib.h"
 #include "libjpeg/jerror.h"
+#endif
+#if defined(_WIN64)
+#pragma comment(lib, "../ThirdParty/x64-source/jpeg-6b/Release/x64/jpeg.lib")
+#else
 #pragma comment(lib, "../ThirdParty/libjpeg/jpeg.lib")
+#endif
 #pragma warning(disable: 4611) /* interaction between '_setjmp' and C++ object destruction is non-portable */
 #else
 extern "C" {

@@ -373,8 +373,8 @@ int DIB_CreateWindow(_THIS)
          window to be handled by SDL.
        */
       if (SDL_Window) {
-         userWindowProc = (WNDPROC)GetWindowLong(SDL_Window, GWL_WNDPROC);
-         SetWindowLong(SDL_Window, GWL_WNDPROC, (LONG)WinMessage);
+         userWindowProc = (WNDPROC)GetWindowLongPtr(SDL_Window, GWLP_WNDPROC);
+         SetWindowLongPtr(SDL_Window, GWLP_WNDPROC, (LONG_PTR)WinMessage);
       }
 	} else {
 		SDL_Window = CreateWindow(SDL_Appname, SDL_Appname,

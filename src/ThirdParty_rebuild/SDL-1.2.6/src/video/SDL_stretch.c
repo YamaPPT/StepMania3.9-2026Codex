@@ -39,7 +39,7 @@ static char rcsid =
    into the general blitting mechanism.
 */
 
-#if (defined(WIN32) && !defined(_M_ALPHA) && !defined(_WIN32_WCE) && \
+#if (defined(WIN32) && !defined(_WIN64) && !defined(_M_ALPHA) && !defined(_WIN32_WCE) && \
      !defined(__WATCOMC__) && !defined(__LCC__) && !defined(__FREEBCC__)) || \
     (defined(i386) && defined(__GNUC__) && defined(USE_ASMBLIT))
 #define USE_ASM_STRETCH
@@ -309,4 +309,3 @@ int SDL_SoftStretch(SDL_Surface *src, SDL_Rect *srcrect,
 	}
 	return(0);
 }
-

@@ -9,6 +9,10 @@
       <Configuration>Release</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{670745A6-106B-420D-A2A9-D4F89A23986E}</ProjectGuid>
@@ -30,6 +34,13 @@
     <UseOfMfc>false</UseOfMfc>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+    <CLRSupport>false</CLRSupport>
+  </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
@@ -40,6 +51,9 @@
   <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
     <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC70.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
@@ -55,6 +69,12 @@
     <OutDir>./../Program\</OutDir>
     <IntDir>./../Release\</IntDir>
     <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>./../Program-x64\</OutDir>
+    <IntDir>./../Release-x64\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+    <TargetName>StepMania64</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -145,6 +165,27 @@
       </Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <AdditionalOptions>/EHa /wd4430 /wd4996 /wd4458 /wd4018 /wd4456 /wd4457 /wd4459 /wd4838 /wd26812 /wd26495 /wd4244 /wd4306 /wd4389 /wd4305 %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>Full</Optimization>
+      <AdditionalIncludeDirectories>$(WindowsSDK_IncludePath);.;.\ThirdParty_rebuild\SDL-1.2.6\include;..\ThirdParty\x64-source\libvorbis-1.1.2\include;..\ThirdParty\x64-source\libogg-1.1.3\include;..\ThirdParty\x64-source\jpeg-6b;..\ThirdParty\vorbis;..\ThirdParty\libjpeg;..\ThirdParty\libpng\source;..\ThirdParty\zlib;..\ThirdParty\discord-rpc\include;..\ThirdParty\discord-rpc\src;..\ThirdParty\discord-rpc\thirdparty;..\ThirdParty\ffmpeg-modern\include;.\ThirdParty_rebuild\lua-5.0\include;..\ThirdParty;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_WIN64;NDEBUG;_WINDOWS;WINDOWS;RELEASE;HAVE_FFMPEG_MODERN;WINDOWS_IGNORE_PACKING_MISMATCH;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <WarningLevel>Level4</WarningLevel>
+      <LanguageStandard>stdcpp14</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <OpenMPSupport>true</OpenMPSupport>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>gdi32.lib;shell32.lib;legacy_stdio_definitions.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(OutDir)StepMania64.exe</OutputFile>
+      <AdditionalLibraryDirectories>..\ThirdParty\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>../Release-x64/StepMania64.pdb</ProgramDatabaseFile>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ActiveAttackList.cpp" />
     <ClCompile Include="Actor.cpp" />
@@ -181,9 +222,15 @@
     <ClCompile Include="arch\MemoryCard\MemoryCardDriverThreaded.cpp" />
     <ClCompile Include="arch\MemoryCard\MemoryCardDriverThreaded_Windows.cpp" />
     <ClCompile Include="arch\MovieTexture\MovieTexture.cpp" />
-    <ClCompile Include="arch\MovieTexture\MovieTexture_DShow.cpp" />
-    <ClCompile Include="arch\MovieTexture\MovieTexture_DShowHelper.cpp" />
-    <ClCompile Include="arch\MovieTexture\MovieTexture_FFMpeg.cpp" />
+    <ClCompile Include="arch\MovieTexture\MovieTexture_DShow.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="arch\MovieTexture\MovieTexture_DShowHelper.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="arch\MovieTexture\MovieTexture_FFMpeg.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="arch\MovieTexture\MovieTexture_FFMpegModern.cpp" />
     <ClCompile Include="arch\MovieTexture\MovieTexture_Null.cpp" />
     <ClCompile Include="arch\Sound\DSoundHelpers.cpp" />
@@ -971,8 +1018,14 @@
     <ModernFFmpegDll Include="..\ThirdParty\ffmpeg-modern\bin\swresample-5.dll" />
     <ModernFFmpegDll Include="..\ThirdParty\ffmpeg-modern\bin\swscale-8.dll" />
   </ItemGroup>
-  <Target Name="CopyModernFFmpegDlls" AfterTargets="Build">
+  <ItemGroup>
+    <ModernFFmpegX64Dll Include="..\ThirdParty\ffmpeg-modern-x64\bin\*.dll" />
+  </ItemGroup>
+  <Target Name="CopyModernFFmpegDlls" AfterTargets="Build" Condition="'$(Platform)'=='Win32'">
     <Copy SourceFiles="@(ModernFFmpegDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyModernFFmpegX64Dlls" AfterTargets="Build" Condition="'$(Platform)'=='x64'">
+    <Copy SourceFiles="@(ModernFFmpegX64Dll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

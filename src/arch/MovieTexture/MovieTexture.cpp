@@ -10,11 +10,11 @@
 
 /* _WINDOWS is Windows only, where _WIN32 is Windows and Xbox, I think. Does this
  * work on the Xbox? -glenn */
-#if defined(_WINDOWS)
+#if defined(_WINDOWS) && !defined(_WIN64)
 #include "MovieTexture_DShow.h"
 #endif
 
-#ifdef HAVE_FFMPEG
+#if defined(HAVE_FFMPEG) && !defined(_WIN64)
 #include "MovieTexture_FFMpeg.h"
 #endif
 #ifdef HAVE_FFMPEG_MODERN
@@ -107,13 +107,20 @@ RageMovieTexture *MakeRageMovieTexture(RageTextureID ID)
 			/* Keep legacy AVI/MPEG on the proven backend.  Apart from preserving
 			 * compatibility, this prevents the old and modern FFmpeg ABIs from
 			 * being used for the same file during the transition. */
-			if (!Driver.CompareNoCase("FFMpegModern") && !legacyMovie)
+			if (!Driver.CompareNoCase("FFMpegModern") &&
+				(!legacyMovie ||
+#if defined(_WIN64)
+				 true
+#else
+				 false
+#endif
+				))
 				ret = new MovieTexture_FFMpegModern(ID);
 #endif
-#ifdef _WINDOWS
+#if defined(_WINDOWS) && !defined(_WIN64)
 			if (!Driver.CompareNoCase("DShow")) ret = new MovieTexture_DShow(ID);
 #endif
-#ifdef HAVE_FFMPEG
+#if defined(HAVE_FFMPEG) && !defined(_WIN64)
 			if (!Driver.CompareNoCase("FFMpeg")) ret = new MovieTexture_FFMpeg(ID);
 #endif
 			if (!Driver.CompareNoCase("Null")) ret = new MovieTexture_Null(ID);

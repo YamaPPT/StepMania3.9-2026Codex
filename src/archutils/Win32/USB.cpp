@@ -3,8 +3,13 @@
 #include "RageLog.h"
 #include "RageUtil.h"
 
-#pragma comment(lib, "../src/archutils/Win32/ddk/setupapi.lib") 
-#pragma comment(lib, "../src/archutils/Win32/ddk/hid.lib") 
+#if defined(_WIN64)
+#pragma comment(lib, "setupapi.lib")
+#pragma comment(lib, "hid.lib")
+#else
+#pragma comment(lib, "../src/archutils/Win32/ddk/setupapi.lib")
+#pragma comment(lib, "../src/archutils/Win32/ddk/hid.lib")
+#endif
 
 extern "C" {
 #include "archutils/Win32/ddk/setupapi.h"

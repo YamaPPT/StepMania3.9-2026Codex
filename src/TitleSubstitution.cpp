@@ -177,7 +177,7 @@ void TitleSubst::Load(const CString &filename, const CString &section)
 			tr = TitleTrans();
 		}
 
-		if(line[0] == '[' && line[line.size()-1] == ']')
+		if(line[0] == '[' && line[static_cast<int>(line.size()-1)] == ']')
 		{
 			CurrentSection = line.substr(1, line.size()-2);
 		}

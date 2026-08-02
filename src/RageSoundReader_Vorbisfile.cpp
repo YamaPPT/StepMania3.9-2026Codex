@@ -21,9 +21,15 @@
 #pragma comment(lib, "../ThirdParty/vorbis/xbox/vorbisfile_static.lib")
 #endif
 #elif defined(_WINDOWS)
+#if defined(_WIN64)
+#pragma comment(lib, "../ThirdParty/x64-source/libogg-1.1.3/win32/Release/x64/ogg_static.lib")
+#pragma comment(lib, "../ThirdParty/x64-source/libvorbis-1.1.2/win32/Release/x64/vorbis_static.lib")
+#pragma comment(lib, "../ThirdParty/x64-source/libvorbis-1.1.2/win32/Release/x64/vorbisfile_static.lib")
+#else
 #pragma comment(lib, "../ThirdParty/vorbis/win32/ogg_static.lib")
 #pragma comment(lib, "../ThirdParty/vorbis/win32/vorbis_static.lib")
 #pragma comment(lib, "../ThirdParty/vorbis/win32/vorbisfile_static.lib")
+#endif
 #endif
 
 #include <cstring>
@@ -307,4 +313,3 @@ SoundReader *RageSoundReader_Vorbisfile::Copy() const
  * OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
  * PERFORMANCE OF THIS SOFTWARE.
  */
-

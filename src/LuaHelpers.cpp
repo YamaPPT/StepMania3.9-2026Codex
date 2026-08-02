@@ -10,8 +10,13 @@
 LuaFunctionList *g_LuaFunctionList = NULL;
 
 #if defined(_WINDOWS)
-	#pragma comment(lib, "./ThirdParty_rebuild/lua-5.0/lib/LibLua.lib")
-	#pragma comment(lib, "./ThirdParty_rebuild/lua-5.0/lib/LibLuaLib.lib")
+	#if defined(_WIN64)
+		#pragma comment(lib, "./ThirdParty_rebuild/lua-5.0/lib/x64/LibLua.lib")
+		#pragma comment(lib, "./ThirdParty_rebuild/lua-5.0/lib/x64/LibLuaLib.lib")
+	#else
+		#pragma comment(lib, "./ThirdParty_rebuild/lua-5.0/lib/LibLua.lib")
+		#pragma comment(lib, "./ThirdParty_rebuild/lua-5.0/lib/LibLuaLib.lib")
+	#endif
 #endif
 #if defined(_XBOX)
 	#pragma comment(lib, "../ThirdParty/lua-5.0/lib/LibLuaXbox.lib")

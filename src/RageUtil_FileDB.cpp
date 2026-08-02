@@ -179,7 +179,7 @@ bool FilenameDB::ResolvePath(CString &path)
 		fs = it->dirp;
 	}
 	
-	if( path.size() && path[path.size()-1] == '/' )
+	if( path.size() && path[static_cast<int>(path.size()-1)] == '/' )
 		path = ret + "/";
 	else
 		path = ret;
@@ -286,7 +286,7 @@ void FilenameDB::AddFile( const CString &sPath, int size, int hash, void *priv )
 	CStringArray::const_iterator end = parts.end();
 
 	bool IsDir = true;
-	if( sPath[sPath.size()-1] != '/' )
+	if( sPath[static_cast<int>(sPath.size()-1)] != '/' )
 		IsDir = false;
 	else
 		--end;

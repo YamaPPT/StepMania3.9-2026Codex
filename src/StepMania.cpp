@@ -68,7 +68,9 @@
 		#pragma comment(lib, "../ThirdParty/SDL-1.2.6/lib/xboxSDLmain.lib")
 	#endif	
 #elif defined(_WINDOWS)
-	#ifdef DEBUG
+	#if defined(_WIN64)
+		#pragma comment(lib, "./ThirdParty_rebuild/SDL-1.2.6/lib/x64/SDLmain.lib")
+	#elif defined(DEBUG)
 		#pragma comment(lib, "./ThirdParty_rebuild/SDL-1.2.6/lib/SDLmaind.lib")
 	#else
 		#pragma comment(lib, "./ThirdParty_rebuild/SDL-1.2.6/lib/SDLmain.lib")

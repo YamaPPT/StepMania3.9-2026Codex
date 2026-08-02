@@ -5,7 +5,11 @@
 
 #include "libresample/include/libresample.h"
 #ifdef _WINDOWS
+#if defined(_WIN64)
+#pragma comment(lib, "../ThirdParty/libresample/win/x64/Release/resample.lib")
+#else
 #pragma comment(lib, "../ThirdParty/libresample/resample.lib")
+#endif
 #endif
 
 #ifdef _XBOX
@@ -260,4 +264,3 @@ SoundReader *RageSoundReader_Resample_Good::Copy() const
  * OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
  * PERFORMANCE OF THIS SOFTWARE.
  */
-

@@ -37,7 +37,11 @@ void NORETURN sm_crash( const char *reason )
 #if defined(_WINDOWS)
 	/* Do something after the above, so the call/return isn't optimized to a jmp; that
 	 * way, this function will appear in backtrace stack traces. */
+#if defined(_WIN64)
+	_ReadWriteBarrier();
+#else
 	_asm nop;
+#endif
 #else
 	_exit( 1 );
 #endif
