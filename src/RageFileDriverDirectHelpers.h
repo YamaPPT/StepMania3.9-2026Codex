@@ -5,6 +5,10 @@
 
 #include <fcntl.h>
 
+#if defined(WIN32)
+#include <windows.h>
+#endif
+
 #if defined(_XBOX)
 int DoMkdir( const CString &sPath, int perm );
 int DoOpen( const CString &sPath, int flags, int perm );
@@ -12,6 +16,13 @@ int DoStat( const CString &sPath, struct stat *st );
 int DoRemove( const CString &sPath );
 int DoRmdir( const CString &sPath );
 HANDLE DoFindFirstFile( const CString &sPath, WIN32_FIND_DATA *fd );
+#elif defined(WIN32)
+int DoOpen( const CString &sPath, int flags, int perm );
+HANDLE DoFindFirstFile( const CString &sPath, WIN32_FIND_DATAW *fd );
+#define DoStat stat
+#define DoMkdir mkdir
+#define DoRemove remove
+#define DoRmdir rmdir
 #else
 #define DoOpen open
 #define DoStat stat

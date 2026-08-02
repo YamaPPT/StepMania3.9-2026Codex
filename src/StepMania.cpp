@@ -935,6 +935,37 @@ static void ProcessArgsSecond()
 		NSMAN->DisplayStartupStatus();	//If we're using networking show what happend
 }
 
+#if defined(_WINDOWS) && !defined(_XBOX)
+/* Runtime binaries live in StepMania/Program or StepMania/Program-x64 while
+ * game content lives one directory above.  Set the content root from the EXE
+ * location so launching by double-click does not depend on shortcut settings. */
+static void SetWorkingDirectoryFromExecutable()
+{
+	wchar_t szModulePath[32768];
+	const DWORD iLength = GetModuleFileNameW( NULL, szModulePath,
+		static_cast<DWORD>(sizeof(szModulePath) / sizeof(szModulePath[0])) );
+	if( iLength == 0 || iLength >= sizeof(szModulePath) / sizeof(szModulePath[0]) )
+		return;
+
+	wstring sExePath( szModulePath, iLength );
+	const wstring::size_type iExeSlash = sExePath.find_last_of( L"\\/" );
+	if( iExeSlash == wstring::npos )
+		return;
+
+	const wstring sProgramDir = sExePath.substr( 0, iExeSlash );
+	const wstring::size_type iParentSlash = sProgramDir.find_last_of( L"\\/" );
+	if( iParentSlash == wstring::npos )
+		return;
+
+	const wstring sDirName = sProgramDir.substr( iParentSlash + 1 );
+	if( _wcsicmp(sDirName.c_str(), L"Program") != 0 &&
+		_wcsicmp(sDirName.c_str(), L"Program-x64") != 0 )
+		return;
+
+	SetCurrentDirectoryW( sProgramDir.substr(0, iParentSlash).c_str() );
+}
+#endif
+
 #ifdef _XBOX
 void __cdecl main()
 #else
@@ -945,6 +976,10 @@ int __stdcall WinMain(
 	int iCmdShow)
 #endif
 {
+#if defined(_WINDOWS) && !defined(_XBOX)
+	SetWorkingDirectoryFromExecutable();
+#endif
+
 #ifdef _XBOX
 	int argc = 1;
 	char *argv[] = {"default.xbe"};

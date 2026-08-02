@@ -11,6 +11,24 @@
 
 static HBITMAP g_hBitmap = NULL;
 
+static bool Utf8ToWide( const CString &sText, wstring &sWide )
+{
+	if( sText.empty() )
+	{
+		sWide.clear();
+		return true;
+	}
+
+	const int iLength = MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS,
+		sText.data(), static_cast<int>(sText.size()), NULL, 0 );
+	if( iLength == 0 )
+		return false;
+
+	sWide.resize( iLength );
+	return MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS,
+		sText.data(), static_cast<int>(sText.size()), &sWide[0], iLength ) != 0;
+}
+
 /* Load a file into a GDI surface. */
 HBITMAP LoadWin32Surface( CString fn )
 {
@@ -72,7 +90,8 @@ INT_PTR CALLBACK LoadingWindow_Win32::WndProc( HWND hWnd, UINT msg, WPARAM wPara
 
 LoadingWindow_Win32::LoadingWindow_Win32()
 {
-	hwnd = CreateDialog(handle.Get(), MAKEINTRESOURCE(IDD_LOADING_DIALOG), NULL, WndProc);
+	hwnd = CreateDialogParamW( handle.Get(), MAKEINTRESOURCEW(IDD_LOADING_DIALOG),
+		NULL, WndProc, 0 );
 	for( unsigned i = 0; i < 3; ++i )
 		text[i] = "XXX"; /* always set on first call */
 	SetText("Initializing hardware...");
@@ -112,8 +131,9 @@ void LoadingWindow_Win32::SetText(CString str)
 			continue;
 		text[i] = asMessageLines[i];
 
-		SendDlgItemMessage( hwnd, msgs[i], WM_SETTEXT, 0, 
-			(LPARAM)asMessageLines[i].c_str());
+		wstring sWide;
+		if( Utf8ToWide(asMessageLines[i], sWide) )
+			SetWindowTextW( GetDlgItem(hwnd, msgs[i]), sWide.c_str() );
 	}
 }
 

@@ -17,6 +17,50 @@
 #include <io.h>
 #endif
 
+#if defined(WIN32) && !defined(_XBOX)
+/* Rage paths are UTF-8 internally.  Never pass them through the process ANSI
+ * code page: doing so makes filenames depend on the user's system locale. */
+static bool Utf8PathToWide( const CString &sPath, wstring &sWide )
+{
+	if( sPath.empty() )
+	{
+		sWide.clear();
+		return true;
+	}
+
+	const int iLength = MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS,
+		sPath.data(), static_cast<int>(sPath.size()), NULL, 0 );
+	if( iLength == 0 )
+		return false;
+
+	sWide.resize( iLength );
+	return MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS,
+		sPath.data(), static_cast<int>(sPath.size()), &sWide[0], iLength ) != 0;
+}
+
+int DoOpen( const CString &sPath, int flags, int perm )
+{
+	wstring sWide;
+	if( !Utf8PathToWide(sPath, sWide) )
+	{
+		errno = EINVAL;
+		return -1;
+	}
+	return _wopen( sWide.c_str(), flags, perm );
+}
+
+HANDLE DoFindFirstFile( const CString &sPath, WIN32_FIND_DATAW *fd )
+{
+	wstring sWide;
+	if( !Utf8PathToWide(sPath, sWide) )
+	{
+		SetLastError( ERROR_NO_UNICODE_TRANSLATION );
+		return INVALID_HANDLE_VALUE;
+	}
+	return FindFirstFileW( sWide.c_str(), fd );
+}
+#endif
+
 #if defined(_XBOX)
 /* Wrappers for low-level file functions, to work around Xbox issues: */
 int DoMkdir( const CString &sPath, int perm )
@@ -245,7 +289,11 @@ void DirectFilenameDB::PopulateFileSet( FileSet &fs, const CString &path )
 	fs.files.clear();
 
 #if defined(WIN32)
+#if defined(_XBOX)
 	WIN32_FIND_DATA fd;
+#else
+	WIN32_FIND_DATAW fd;
+#endif
 
 	if ( sPath.size() > 0  && sPath.Right(1) == "/" )
 		sPath.erase( sPath.size() - 1 );
@@ -257,17 +305,28 @@ void DirectFilenameDB::PopulateFileSet( FileSet &fs, const CString &path )
 		return;
 
 	do {
+#if defined(_XBOX)
 		if(!strcmp(fd.cFileName, ".") || !strcmp(fd.cFileName, ".."))
 			continue;
+		const CString sFileName = fd.cFileName;
+#else
+		if(!wcscmp(fd.cFileName, L".") || !wcscmp(fd.cFileName, L".."))
+			continue;
+		const CString sFileName = WStringToCString( fd.cFileName );
+#endif
 
 		File f;
-		f.SetName( fd.cFileName );
+		f.SetName( sFileName );
 		f.dir = !!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY);
 		f.size = fd.nFileSizeLow;
 		f.hash = fd.ftLastWriteTime.dwLowDateTime;
 
 		fs.files.insert(f);
+#if defined(_XBOX)
 	} while( FindNextFile( hFind, &fd ) );
+#else
+	} while( FindNextFileW( hFind, &fd ) );
+#endif
 	FindClose(hFind);
 #else
 	int OldDir = DoOpen(".", O_RDONLY);
